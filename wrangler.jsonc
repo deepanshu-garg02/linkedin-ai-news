@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "linkedin-ai-news",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NEWS_DEDUPE",
+      "id": "replace-with-your-kv-namespace-id"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "linkedin-ai-news-digest",
+      "binding": "DAILY_AI_NEWS",
+      "class_name": "DailyNewsWorkflow"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  },
+  "vars": {
+    "AI_NEWS_FEEDS": "[\"https://techcrunch.com/category/artificial-intelligence/feed/\", \"https://huggingface.co/blog/feed.xml\"]",
+    "LINKEDIN_VERSION": "202611"
+  }
+}
