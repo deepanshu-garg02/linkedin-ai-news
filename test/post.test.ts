@@ -50,6 +50,21 @@ describe("buildInterviewPost", () => {
     expect(post.length).toBeLessThanOrEqual(3000);
   });
 
+  it("preserves the full generated explainer in the published commentary", () => {
+    const draft = [
+      "What does self-attention do in a transformer?",
+      "Self-attention lets each token in a sequence weigh information from other tokens when building a contextual representation.",
+      "One trade-off is that attention weights alone do not fully explain a model's reasoning."
+    ].join("\n");
+    const post = buildInterviewPost(draft, INTERVIEW_TOPICS[0]);
+
+    expect(post).toContain("AI Interview Ladder | From Fundamentals to Frontiers");
+    expect(post).toContain("What does self-attention do in a transformer?");
+    expect(post).toContain("Self-attention lets each token in a sequence");
+    expect(post).toContain("attention weights alone do not fully explain");
+    expect(post.endsWith("#AIInterviewLadder #AICommunity #Transformers #LLM")).toBe(true);
+  });
+
   it("rejects an empty model draft", () => {
     expect(() => buildInterviewPost(" #generated ", INTERVIEW_TOPICS[0])).toThrow(
       "empty interview draft"
