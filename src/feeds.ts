@@ -67,6 +67,12 @@ function plainText(value: unknown): string {
     .slice(0, 500);
 }
 
+function isSponsored(item: XmlRecord): boolean {
+  return asArray(item.category).some((category) =>
+    /\b(?:sponsored|advertorial|advertisement|paid content)\b/i.test(text(category))
+  );
+}
+
 function toArticle(value: unknown): FeedArticle | undefined {
   const item = asRecord(value);
   const url = articleUrl(item);
@@ -74,7 +80,7 @@ function toArticle(value: unknown): FeedArticle | undefined {
   const date = text(item.pubDate) || text(item.published) || text(item.updated) || text(item.date);
   const publishedAt = Date.parse(date);
 
-  if (!url || !title || !Number.isFinite(publishedAt)) return undefined;
+  if (!url || !title || !Number.isFinite(publishedAt) || isSponsored(item)) return undefined;
 
   return {
     title,

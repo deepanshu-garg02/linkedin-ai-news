@@ -26,7 +26,7 @@
     "crons": ["0 3 * * *"]
   },
   "vars": {
-    "AI_NEWS_FEEDS": "[\"https://techcrunch.com/category/artificial-intelligence/feed/\", \"https://huggingface.co/blog/feed.xml\"]",
+    "AI_NEWS_FEEDS": "[\"https://techcrunch.com/category/artificial-intelligence/feed/\", \"https://huggingface.co/blog/feed.xml\", \"https://www.technologyreview.com/topic/artificial-intelligence/feed/\", \"https://deepmind.google/blog/rss.xml\"]",
     "LINKEDIN_VERSION": "202611"
   }
 }

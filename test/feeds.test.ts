@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseFeed, parseFeedUrls } from "../src/feeds";
 
 describe("parseFeed", () => {
-  it("parses RSS entries, decodes entities, and drops entries without a usable date or URL", () => {
+  it("parses RSS entries, decodes entities, and drops invalid or sponsored entries", () => {
     const articles = parseFeed(`
       <rss version="2.0"><channel>
         <item>
@@ -13,6 +13,12 @@ describe("parseFeed", () => {
         </item>
         <item><title>No date</title><link>https://example.com/no-date</link></item>
         <item><title>Unsafe URL</title><link>javascript:alert(1)</link><pubDate>Sat, 05 Dec 2026 10:00:00 GMT</pubDate></item>
+        <item>
+          <title>Sponsored report</title>
+          <link>https://example.com/sponsored</link>
+          <pubDate>Sat, 05 Dec 2026 10:00:00 GMT</pubDate>
+          <category>sponsored</category>
+        </item>
       </channel></rss>
     `);
 
