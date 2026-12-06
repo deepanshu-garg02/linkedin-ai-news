@@ -19,7 +19,7 @@ describe("buildPost", () => {
       articles
     );
 
-    expect(post.startsWith("AI Pulse | The Signals Shaping Tomorrow\n\nAI news roundup.")).toBe(true);
+    expect(post.startsWith("AI Pulse \\| The Signals Shaping Tomorrow\n\nAI news roundup.")).toBe(true);
     expect(post).not.toContain("## Post");
     expect(post).not.toContain("Source links will be appended separately.");
     expect(post).not.toContain("Sources will be included below.");
@@ -42,7 +42,7 @@ describe("buildInterviewPost", () => {
       INTERVIEW_TOPICS[3]
     );
 
-    expect(post).toContain("AI Interview Ladder | From Fundamentals to Frontiers");
+    expect(post).toContain("AI Interview Ladder \\| From Fundamentals to Frontiers");
     expect(post).toContain("#AIInterviewLadder #AICommunity #RAG #LLM");
     expect(post).not.toContain("#ModelGenerated");
     expect(post).not.toContain("Sources:");
@@ -58,10 +58,21 @@ describe("buildInterviewPost", () => {
     ].join("\n");
     const post = buildInterviewPost(draft, INTERVIEW_TOPICS[0]);
 
-    expect(post).toContain("AI Interview Ladder | From Fundamentals to Frontiers");
+    expect(post).toContain("AI Interview Ladder \\| From Fundamentals to Frontiers");
     expect(post).toContain("What does self-attention do in a transformer?");
     expect(post).toContain("Self-attention lets each token in a sequence");
     expect(post).toContain("attention weights alone do not fully explain");
+    expect(post.endsWith("#AIInterviewLadder #AICommunity #Transformers #LLM")).toBe(true);
+  });
+
+  it("escapes LinkedIn little reserved characters while preserving hashtags", () => {
+    const post = buildInterviewPost(
+      "Compare A|B, {values}, @mentions, *bold*, and x_y.",
+      INTERVIEW_TOPICS[0]
+    );
+
+    expect(post).toContain("AI Interview Ladder \\| From Fundamentals to Frontiers");
+    expect(post).toContain("A\\|B, \\{values\\}, \\@mentions, \\*bold\\*, and x\\_y.");
     expect(post.endsWith("#AIInterviewLadder #AICommunity #Transformers #LLM")).toBe(true);
   });
 

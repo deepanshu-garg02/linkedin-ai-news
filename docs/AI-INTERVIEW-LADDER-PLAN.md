@@ -30,18 +30,17 @@ This keeps news as the priority and allows no more than one post per workflow ru
 
 ## Topic organization
 
-Use a progressive rotation from foundations to applied systems and production trade-offs. A starter bank could cover:
+The reviewed bank in `src/interview.ts` is curated from a broader 100-concept roadmap rather than copying all 100 entries. It merges existing coverage, prioritizes durable concepts that make useful interview discussions, and groups the rotation into five progressive pillars:
 
-| Area | Candidate topics |
+| Pillar | Representative coverage |
 | --- | --- |
-| Model foundations | Attention and what it contributes; embeddings and semantic similarity; tokens, context windows, and their practical limits |
-| AI system design | RAG versus fine-tuning; retrieval quality and why chunking matters; tool calling versus agent orchestration |
-| Information retrieval | BM25; vector search; bi-encoders versus cross-encoders; hybrid retrieval and reranking |
-| Fine-tuning | Supervised fine-tuning; full fine-tuning versus LoRA/QLoRA; preference tuning such as RLHF and DPO; training-data quality |
-| Evaluation and reliability | How to evaluate an AI feature; grounding and hallucinations; guardrails versus evaluation |
-| Production trade-offs | Choosing a model across quality, latency, and cost; quantization and its trade-offs; monitoring quality as inputs and usage change |
+| LLM Concepts | Tokenization, attention, embeddings, context windows, decoding, structured outputs, multimodal models, fine-tuning, quantization, and distillation |
+| AI System Design | RAG and retrieval, BM25 and vector search, model routing, caching, streaming and latency, inference serving, rate limits, and cost trade-offs |
+| AI Agents | Tool calling, agent loops, planning, memory, MCP, human approval, checkpoints, and multi-agent orchestration |
+| Backend | Retries and idempotency, background jobs, authentication and tenant isolation, data integrity, validation, and observability |
+| Evals | Golden datasets, error analysis, LLM judges, retrieval and trajectory evaluation, regression checks, tracing, and user feedback |
 
-These are candidates, not a locked syllabus. Each topic card should contain a topic ID, area, difficulty, key explanation, one useful nuance or trade-off, and internal references.
+Overlapping entries are combined where they teach the same core decision. Vendor-specific frameworks and products (for example, LangGraph, the OpenAI Agents SDK, and Langfuse) are examples or references rather than separate evergreen topics. Each topic card contains a stable ID, pillar, level, interview question, reviewed notes, relevant hashtags, and internal references.
 
 ## Post structure
 

@@ -44,6 +44,30 @@ describe("AI Interview Ladder topics", () => {
     ]));
   });
 
+  it("keeps the curated bank unique, reviewed, and balanced across five pillars", () => {
+    const topicIds = INTERVIEW_TOPICS.map(({ id }) => id);
+    const pillars = new Set(INTERVIEW_TOPICS.map(({ area }) => area));
+
+    expect(new Set(topicIds).size).toBe(topicIds.length);
+    expect(pillars).toEqual(new Set([
+      "LLM Concepts",
+      "AI System Design",
+      "AI Agents",
+      "Backend",
+      "Evals"
+    ]));
+    expect(INTERVIEW_TOPICS.every(({ notes, references }) =>
+      notes.length > 0 && references.length > 0
+    )).toBe(true);
+    expect(topicIds).toEqual(expect.arrayContaining([
+      "tokenization-and-token-costs",
+      "model-routing-and-fallbacks",
+      "model-context-protocol",
+      "retries-and-idempotency",
+      "llm-as-a-judge"
+    ]));
+  });
+
   it("grounds the draft prompt in reviewed notes and excludes source links", () => {
     const prompt = buildInterviewPrompt(INTERVIEW_TOPICS[3]);
 

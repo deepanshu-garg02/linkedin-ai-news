@@ -13,7 +13,7 @@ export type TopicUsageState = Record<string, number>;
 export const INTERVIEW_TOPICS = [
   {
     id: "attention",
-    area: "Model foundations",
+    area: "LLM Concepts",
     level: "Foundation",
     question: "What does self-attention do in a transformer?",
     notes: [
@@ -25,7 +25,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "embeddings",
-    area: "Model foundations",
+    area: "LLM Concepts",
     level: "Foundation",
     question: "What is an embedding, and why is it useful?",
     notes: [
@@ -37,7 +37,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "context-windows",
-    area: "Model foundations",
+    area: "LLM Concepts",
     level: "Foundation",
     question: "What does a model's context window limit?",
     notes: [
@@ -49,7 +49,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "rag-vs-fine-tuning",
-    area: "AI system design",
+    area: "AI System Design",
     level: "Intermediate",
     question: "When would you choose RAG over fine-tuning?",
     notes: [
@@ -65,7 +65,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "parameter-efficient-fine-tuning",
-    area: "Fine-tuning",
+    area: "LLM Concepts",
     level: "Intermediate",
     question: "How do full fine-tuning, LoRA, and QLoRA differ?",
     notes: [
@@ -81,7 +81,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "supervised-vs-preference-tuning",
-    area: "Fine-tuning",
+    area: "LLM Concepts",
     level: "Advanced",
     question: "How does supervised fine-tuning differ from preference tuning?",
     notes: [
@@ -97,7 +97,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "fine-tuning-data",
-    area: "Fine-tuning",
+    area: "LLM Concepts",
     level: "Intermediate",
     question: "What makes a fine-tuning dataset useful?",
     notes: [
@@ -110,7 +110,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "retrieval-quality",
-    area: "AI system design",
+    area: "AI System Design",
     level: "Intermediate",
     question: "Why can chunking affect a RAG system's answer quality?",
     notes: [
@@ -123,7 +123,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "bm25",
-    area: "Information retrieval",
+    area: "AI System Design",
     level: "Intermediate",
     question: "When can BM25 be a better retrieval choice than vector search?",
     notes: [
@@ -136,7 +136,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "vector-search",
-    area: "Information retrieval",
+    area: "AI System Design",
     level: "Intermediate",
     question: "What does vector search retrieve, and what trade-offs matter?",
     notes: [
@@ -149,7 +149,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "bi-vs-cross-encoders",
-    area: "Information retrieval",
+    area: "AI System Design",
     level: "Intermediate",
     question: "Why might a search system use both bi-encoders and cross-encoders?",
     notes: [
@@ -165,7 +165,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "hybrid-retrieval",
-    area: "Information retrieval",
+    area: "AI System Design",
     level: "Advanced",
     question: "Why combine BM25 with vector search?",
     notes: [
@@ -181,7 +181,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "tool-calling-and-agents",
-    area: "AI system design",
+    area: "AI Agents",
     level: "Intermediate",
     question: "How is tool calling different from an AI agent?",
     notes: [
@@ -194,7 +194,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "evaluation",
-    area: "Evaluation and reliability",
+    area: "Evals",
     level: "Intermediate",
     question: "How would you evaluate an AI feature before launch?",
     notes: [
@@ -207,7 +207,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "grounding-and-hallucinations",
-    area: "Evaluation and reliability",
+    area: "Evals",
     level: "Intermediate",
     question: "Does retrieval eliminate hallucinations?",
     notes: [
@@ -219,7 +219,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "guardrails-and-evaluation",
-    area: "Evaluation and reliability",
+    area: "Evals",
     level: "Intermediate",
     question: "What is the difference between guardrails and evaluations?",
     notes: [
@@ -232,7 +232,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "model-selection-tradeoffs",
-    area: "Production trade-offs",
+    area: "AI System Design",
     level: "Advanced",
     question: "How would you choose between a larger and a smaller model?",
     notes: [
@@ -245,7 +245,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "quantization",
-    area: "Production trade-offs",
+    area: "LLM Concepts",
     level: "Advanced",
     question: "What trade-off does model quantization introduce?",
     notes: [
@@ -258,7 +258,7 @@ export const INTERVIEW_TOPICS = [
   },
   {
     id: "production-monitoring",
-    area: "Production trade-offs",
+    area: "AI System Design",
     level: "Advanced",
     question: "What should you monitor after deploying an AI feature?",
     notes: [
@@ -268,6 +268,428 @@ export const INTERVIEW_TOPICS = [
     ],
     hashtags: ["#MLOps", "#AIEngineering"],
     references: ["Google, Rules of Machine Learning: Best Practices for ML Engineering"]
+  },
+  {
+    id: "tokenization-and-token-costs",
+    area: "LLM Concepts",
+    level: "Foundation",
+    question: "Why do tokens matter for both model limits and cost?",
+    notes: [
+      "Models process token IDs rather than whole words; one word can map to multiple tokens, and tokenization differs across models.",
+      "Input and output tokens may have different prices and both can count toward a model's context limit.",
+      "Estimate with the target model's tokenizer instead of treating word count as an exact substitute."
+    ],
+    hashtags: ["#LLM", "#AIEngineering"],
+    references: ["OpenAI API documentation, Tokens and pricing"]
+  },
+  {
+    id: "kv-cache",
+    area: "LLM Concepts",
+    level: "Intermediate",
+    question: "What does a KV cache save during text generation?",
+    notes: [
+      "Autoregressive generation can reuse attention keys and values from earlier tokens instead of recomputing them at every step.",
+      "The cache reduces repeated computation but consumes memory, so long contexts and many concurrent requests create serving trade-offs.",
+      "A KV cache speeds up generation; it is not the same as caching a completed answer."
+    ],
+    hashtags: ["#LLM", "#Inference"],
+    references: ["Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention (2023), arXiv:2309.06180"]
+  },
+  {
+    id: "decoding-controls",
+    area: "LLM Concepts",
+    level: "Intermediate",
+    question: "How do temperature and top-p affect text generation?",
+    notes: [
+      "Temperature reshapes the next-token probability distribution, while top-p samples from a probability-ranked subset.",
+      "These settings influence variability but do not make a model reliably factual or guarantee identical outputs.",
+      "Tune them against the task and evaluate the resulting behavior rather than assuming one setting is universally best."
+    ],
+    hashtags: ["#LLM", "#GenerativeAI"],
+    references: ["Holtzman et al., The Curious Case of Neural Text Degeneration (2019), arXiv:1904.09751"]
+  },
+  {
+    id: "prompting-strategies",
+    area: "LLM Concepts",
+    level: "Foundation",
+    question: "When can system instructions and few-shot examples help?",
+    notes: [
+      "System instructions establish task-level guidance, while few-shot examples demonstrate the kind of input and output desired.",
+      "Examples can clarify format or edge cases, but they consume context and can accidentally bias the model toward irrelevant details.",
+      "Treat prompts as part of the application interface and test them on representative and adversarial inputs."
+    ],
+    hashtags: ["#PromptEngineering", "#LLM"],
+    references: ["Brown et al., Language Models are Few-Shot Learners (2020), arXiv:2005.14165"]
+  },
+  {
+    id: "structured-outputs",
+    area: "LLM Concepts",
+    level: "Intermediate",
+    question: "What does a structured-output constraint guarantee—and what does it not?",
+    notes: [
+      "A schema or constrained decoder can make an output conform to a specified structure such as JSON.",
+      "Valid structure does not prove that field values are accurate, safe, or supported by evidence.",
+      "Validate the response and its meaning separately, and handle refusals or incomplete results explicitly."
+    ],
+    hashtags: ["#LLM", "#AIEngineering"],
+    references: ["OpenAI API documentation, Structured Outputs"]
+  },
+  {
+    id: "multimodal-models",
+    area: "LLM Concepts",
+    level: "Intermediate",
+    question: "What changes when a model accepts images, audio, or video as well as text?",
+    notes: [
+      "Multimodal systems encode different input types into representations the model can process, often through modality-specific components.",
+      "Capabilities and failure modes vary by modality; an image or audio input is not necessarily understood with the same reliability as text.",
+      "Evaluate each supported task and consider privacy, data handling, and modality-specific limits."
+    ],
+    hashtags: ["#MultimodalAI", "#AI"],
+    references: ["OpenAI API documentation, Images and audio"]
+  },
+  {
+    id: "reasoning-models",
+    area: "LLM Concepts",
+    level: "Intermediate",
+    question: "What distinguishes a reasoning-focused model from a standard chat model?",
+    notes: [
+      "Some models are trained or optimized to spend additional computation on multi-step tasks before returning an answer.",
+      "More computation can improve some tasks while increasing latency or cost, and does not guarantee correctness.",
+      "Assess the final result with task-specific checks; a generated explanation is not proof of the model's internal reasoning."
+    ],
+    hashtags: ["#ReasoningModels", "#LLM"],
+    references: ["OpenAI API documentation, Reasoning models"]
+  },
+  {
+    id: "distillation-and-open-models",
+    area: "LLM Concepts",
+    level: "Advanced",
+    question: "What trade-offs come with distilling or choosing an open-weight model?",
+    notes: [
+      "Distillation trains a smaller student model to reproduce selected behavior of a larger teacher, but the student may not preserve every capability.",
+      "Open-weight models can offer more control over deployment and adaptation, while requiring infrastructure, evaluation, and license review.",
+      "Compare quality, total operating cost, privacy, and update requirements for the actual workload."
+    ],
+    hashtags: ["#OpenSourceAI", "#ModelOptimization"],
+    references: [
+      "Hinton, Vinyals, and Dean, Distilling the Knowledge in a Neural Network (2015), arXiv:1503.02531",
+      "Stanford CRFM, Holistic Evaluation of Language Models (HELM), arXiv:2211.09110"
+    ]
+  },
+  {
+    id: "model-routing-and-fallbacks",
+    area: "AI System Design",
+    level: "Intermediate",
+    question: "How can model routing and fallbacks improve an AI product?",
+    notes: [
+      "Routing can choose a model based on task, quality requirements, latency, or cost; a fallback can handle a provider outage or unsuitable response.",
+      "Fallbacks should preserve the required quality and privacy level rather than silently switching to a weaker or incompatible model.",
+      "Measure routing accuracy, end-to-end latency, and cost, and make retries safe for side-effecting operations."
+    ],
+    hashtags: ["#AISystemDesign", "#LLM"],
+    references: ["Chen et al., FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance (2023), arXiv:2305.05176"]
+  },
+  {
+    id: "prompt-and-semantic-caching",
+    area: "AI System Design",
+    level: "Intermediate",
+    question: "How do prompt caching and semantic caching differ?",
+    notes: [
+      "Prompt-prefix caching reuses computation for an identical repeated prefix; semantic caching reuses a prior result for a sufficiently similar query.",
+      "Semantic reuse can return stale or user-inappropriate answers if similarity, tenant boundaries, or freshness are handled poorly.",
+      "Cache only when correctness, privacy, invalidation, and measured cost or latency benefit are addressed."
+    ],
+    hashtags: ["#AICaching", "#AIEngineering"],
+    references: ["OpenAI API documentation, Prompt caching; Microsoft Azure Architecture Center, Cache-Aside pattern"]
+  },
+  {
+    id: "streaming-and-latency",
+    area: "AI System Design",
+    level: "Intermediate",
+    question: "Why measure time to first token separately from total response time?",
+    notes: [
+      "Streaming can show partial output early, while total completion time measures when the full response is ready.",
+      "Time to first token, total latency, and throughput describe different user and system experiences.",
+      "Streaming needs explicit handling for disconnects, partial output, and errors that arrive after generation begins."
+    ],
+    hashtags: ["#AIEngineering", "#WebDevelopment"],
+    references: ["OpenAI API documentation, Streaming responses; WHATWG, Server-Sent Events"]
+  },
+  {
+    id: "inference-serving",
+    area: "AI System Design",
+    level: "Advanced",
+    question: "How do continuous batching and paged attention improve model serving?",
+    notes: [
+      "Continuous batching can admit new generation requests as others finish instead of waiting for a fixed batch to complete.",
+      "PagedAttention manages key-value cache memory in blocks, helping serving systems use GPU memory more flexibly.",
+      "These techniques improve utilization under suitable workloads but add serving complexity and do not remove hardware limits."
+    ],
+    hashtags: ["#Inference", "#MLOps"],
+    references: ["Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention (2023), arXiv:2309.06180"]
+  },
+  {
+    id: "speculative-decoding",
+    area: "AI System Design",
+    level: "Advanced",
+    question: "How can speculative decoding reduce generation latency?",
+    notes: [
+      "A smaller draft model proposes tokens that a larger target model verifies in parallel.",
+      "The target model can preserve its output distribution while accepting some draft tokens, but speedups depend on how often proposals are accepted.",
+      "Benchmark end-to-end latency and resource use; the technique is not beneficial for every model pair or workload."
+    ],
+    hashtags: ["#Inference", "#LLM"],
+    references: ["Leviathan, Kalman, and Matias, Fast Inference from Transformers via Speculative Decoding (2023), arXiv:2211.17192"]
+  },
+  {
+    id: "batch-vs-online-inference",
+    area: "AI System Design",
+    level: "Intermediate",
+    question: "When should an AI workload use batch inference instead of online requests?",
+    notes: [
+      "Online inference serves interactive requests with low-latency expectations; batch inference processes many independent items when results can wait.",
+      "Batching can improve throughput or reduce cost, but introduces queueing, completion-time, and partial-failure concerns.",
+      "Choose based on user latency requirements, provider capabilities, and recovery needs."
+    ],
+    hashtags: ["#MLOps", "#AIEngineering"],
+    references: ["Google Cloud documentation, Batch prediction; AWS Prescriptive Guidance, Batch processing"]
+  },
+  {
+    id: "token-budgets-and-rate-limits",
+    area: "AI System Design",
+    level: "Intermediate",
+    question: "How should an AI service handle token budgets and provider rate limits?",
+    notes: [
+      "Token budgets bound request size or spend, while provider limits constrain request rate or token throughput.",
+      "Queueing, backoff, and user-level quotas can help, but retries should respect deadlines and avoid multiplying load during an outage.",
+      "Track both provider usage and per-feature cost so limits protect service quality as well as budget."
+    ],
+    hashtags: ["#AIEngineering", "#MLOps"],
+    references: ["OpenAI API documentation, Rate limits and usage tiers"]
+  },
+  {
+    id: "agent-loop-and-stop-conditions",
+    area: "AI Agents",
+    level: "Intermediate",
+    question: "What makes an agent loop useful, and how should it know when to stop?",
+    notes: [
+      "An agent loop lets a model choose an action, receive its result, and decide whether another step is needed.",
+      "Explicit step, time, and budget limits prevent unbounded loops; completion criteria should be checked by application logic where possible.",
+      "A fixed workflow is often safer and easier to test when the steps are already known."
+    ],
+    hashtags: ["#AIAgents", "#AIEngineering"],
+    references: ["Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models (2022), arXiv:2210.03629"]
+  },
+  {
+    id: "planning-and-react",
+    area: "AI Agents",
+    level: "Intermediate",
+    question: "How does the ReAct pattern combine reasoning and tool use?",
+    notes: [
+      "ReAct interleaves a model's task-oriented reasoning with actions and observations from tools.",
+      "A plan can help organize a long task, but plans may become stale when tools return unexpected results.",
+      "Validate each action and observation, and do not treat a model's stated reasoning as a guarantee that its action is correct."
+    ],
+    hashtags: ["#AIAgents", "#AgenticAI"],
+    references: ["Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models (2022), arXiv:2210.03629"]
+  },
+  {
+    id: "agent-memory",
+    area: "AI Agents",
+    level: "Intermediate",
+    question: "What is the difference between short-term and long-term agent memory?",
+    notes: [
+      "Short-term memory holds task context during an interaction; long-term memory persists selected information across tasks or sessions.",
+      "Persisted memory can become stale, expose sensitive data, or cross user boundaries if retention and access are not controlled.",
+      "Store only information with a clear purpose, provenance, expiry, and deletion policy."
+    ],
+    hashtags: ["#AIAgents", "#ResponsibleAI"],
+    references: ["Park et al., Generative Agents: Interactive Simulacra of Human Behavior (2023), arXiv:2304.03442"]
+  },
+  {
+    id: "model-context-protocol",
+    area: "AI Agents",
+    level: "Intermediate",
+    question: "What problem does the Model Context Protocol address?",
+    notes: [
+      "MCP defines a standardized way for AI applications to discover and use tools and data exposed by servers.",
+      "A protocol standardizes the connection, not the trustworthiness of a tool; clients still need permission checks and input validation.",
+      "Treat tool descriptions and returned data as untrusted, and grant only the access needed for the task."
+    ],
+    hashtags: ["#MCP", "#AIAgents"],
+    references: ["Model Context Protocol documentation, Architecture and specification"]
+  },
+  {
+    id: "human-approval-and-checkpoints",
+    area: "AI Agents",
+    level: "Intermediate",
+    question: "When should an agent pause for human approval?",
+    notes: [
+      "Human approval is valuable before actions that are costly, irreversible, privacy-sensitive, or externally visible.",
+      "Checkpoints can preserve task state while waiting, but the approval must be bound to the exact action and relevant context.",
+      "Use policy-based controls for routine actions; do not rely on a human prompt as the only safety mechanism."
+    ],
+    hashtags: ["#AIAgents", "#ResponsibleAI"],
+    references: ["NIST AI 100-1, Artificial Intelligence Risk Management Framework; LangGraph documentation, Human-in-the-loop"]
+  },
+  {
+    id: "multi-agent-orchestration",
+    area: "AI Agents",
+    level: "Advanced",
+    question: "When does multi-agent orchestration help more than one agent?",
+    notes: [
+      "Specialized agents can divide work or provide independent perspectives, coordinated by a handoff or orchestrator-worker design.",
+      "Coordination adds latency, cost, failure points, and opportunities for duplicated or conflicting work.",
+      "Compare against a single-agent or deterministic baseline before adding agents."
+    ],
+    hashtags: ["#AIAgents", "#AIArchitecture"],
+    references: ["Wu et al., AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation (2023), arXiv:2308.08155"]
+  },
+  {
+    id: "retries-and-idempotency",
+    area: "Backend",
+    level: "Intermediate",
+    question: "Why should retries for AI-backed APIs use idempotency?",
+    notes: [
+      "A timeout does not reveal whether a remote service completed the request, so a blind retry can duplicate a side effect.",
+      "An idempotency key lets a service recognize retries of the same logical operation when the provider supports it.",
+      "Use bounded backoff, deadlines, and explicit handling for ambiguous outcomes."
+    ],
+    hashtags: ["#BackendEngineering", "#Reliability"],
+    references: ["AWS Builders' Library, Making retries safe with idempotent APIs"]
+  },
+  {
+    id: "async-jobs-and-queues",
+    area: "Backend",
+    level: "Intermediate",
+    question: "When should a slow AI task run as a background job?",
+    notes: [
+      "A queue and background worker can decouple long-running work from a short-lived user request.",
+      "Production job systems need durable state, retry limits, idempotency, and a way to report progress or failure.",
+      "Use synchronous execution when the task is predictably quick and the user needs the result immediately."
+    ],
+    hashtags: ["#BackendEngineering", "#AIEngineering"],
+    references: ["AWS Well-Architected Framework, Serverless Applications Lens; Cloudflare Workflows documentation"]
+  },
+  {
+    id: "authentication-and-tenant-isolation",
+    area: "Backend",
+    level: "Intermediate",
+    question: "How do authentication and tenant isolation protect an AI application?",
+    notes: [
+      "Authentication establishes who is making a request; authorization determines what that identity may access.",
+      "Tenant isolation must apply to prompts, retrieved documents, caches, logs, and background jobs—not only the primary database query.",
+      "Keep credentials server-side, scope access narrowly, and test cross-tenant access boundaries."
+    ],
+    hashtags: ["#BackendEngineering", "#Security"],
+    references: ["IETF RFC 6749, The OAuth 2.0 Authorization Framework; OWASP, Authorization Cheat Sheet"]
+  },
+  {
+    id: "data-integrity-and-transactions",
+    area: "Backend",
+    level: "Intermediate",
+    question: "Why do transactions matter in a multi-step AI workflow?",
+    notes: [
+      "A workflow can fail after one state change but before later changes, leaving records inconsistent.",
+      "Transactions make a group of database changes atomic within the database; external API calls usually need separate idempotency or compensation strategies.",
+      "Design recovery paths for partial completion rather than assuming a multi-service workflow is one transaction."
+    ],
+    hashtags: ["#BackendEngineering", "#SystemDesign"],
+    references: ["Kleppmann, Designing Data-Intensive Applications (2017), Chapters 7 and 9"]
+  },
+  {
+    id: "input-validation-and-observability",
+    area: "Backend",
+    level: "Intermediate",
+    question: "How do validation and observability prevent silent AI failures?",
+    notes: [
+      "Validate user inputs and model outputs against explicit limits and schemas before using them.",
+      "Structured logs, traces, and metrics can reveal latency, errors, token use, and where a multi-step request failed.",
+      "Avoid logging secrets or unnecessary personal data, and alert on actionable failure conditions."
+    ],
+    hashtags: ["#BackendEngineering", "#MLOps"],
+    references: ["OWASP, Input Validation Cheat Sheet; OpenTelemetry documentation"]
+  },
+  {
+    id: "golden-datasets-and-error-analysis",
+    area: "Evals",
+    level: "Intermediate",
+    question: "How do a golden dataset and error analysis work together?",
+    notes: [
+      "A curated dataset of representative inputs and expected outcomes provides a stable basis for comparing system changes.",
+      "Reviewing failures by category can expose gaps that a single aggregate score hides.",
+      "Keep evaluation examples separate from training and prompt-development data where practical, and revise the set deliberately."
+    ],
+    hashtags: ["#AIEvaluation", "#AIEngineering"],
+    references: ["OpenAI Evals documentation; NIST AI 600-1, Generative AI Profile"]
+  },
+  {
+    id: "llm-as-a-judge",
+    area: "Evals",
+    level: "Intermediate",
+    question: "When is an LLM judge useful, and how should it be checked?",
+    notes: [
+      "An LLM judge can score outputs against a rubric or compare candidate answers at scale.",
+      "Judges can favor certain styles, positions, or longer answers, so automated scores may disagree with human judgment.",
+      "Calibrate against human-reviewed examples and report the rubric, agreement, and known limitations."
+    ],
+    hashtags: ["#AIEvaluation", "#LLM"],
+    references: ["Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (2023), arXiv:2306.05685"]
+  },
+  {
+    id: "retrieval-evaluation",
+    area: "Evals",
+    level: "Intermediate",
+    question: "How can you tell whether a RAG system retrieved useful evidence?",
+    notes: [
+      "Retrieval evaluation checks whether relevant evidence appears in the retrieved context, separately from whether the final answer is good.",
+      "Measures such as context precision and recall need reference judgments and can vary with the dataset and task.",
+      "Evaluate retrieval and answer faithfulness independently to locate where a RAG pipeline fails."
+    ],
+    hashtags: ["#RAG", "#AIEvaluation"],
+    references: [
+      "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020), arXiv:2005.11401",
+      "Es et al., RAGAS: Automated Evaluation of Retrieval Augmented Generation (2023), arXiv:2309.15217"
+    ]
+  },
+  {
+    id: "agent-trajectory-evaluation",
+    area: "Evals",
+    level: "Advanced",
+    question: "Why evaluate an agent's trajectory, not just its final answer?",
+    notes: [
+      "A correct-looking final answer can hide unnecessary, incorrect, or unsafe intermediate tool actions.",
+      "Trajectory evaluation considers action choice, arguments, observations, and whether the agent followed the intended stopping criteria.",
+      "Include outcome quality and action safety; a successful task alone does not prove the process was acceptable."
+    ],
+    hashtags: ["#AIAgents", "#AIEvaluation"],
+    references: ["Liu et al., AgentBench: Evaluating LLMs as Agents (2023), arXiv:2308.03688"]
+  },
+  {
+    id: "regression-evals-and-tracing",
+    area: "Evals",
+    level: "Intermediate",
+    question: "How do regression evaluations and traces help improve an AI feature?",
+    notes: [
+      "A regression evaluation runs a stable set of tasks after a prompt, model, or code change to detect meaningful quality shifts.",
+      "Traces connect model calls, retrieval, tools, and timing so a failure can be localized rather than judged only by its final output.",
+      "Choose thresholds that reflect user impact, and protect trace data from leaking secrets or sensitive content."
+    ],
+    hashtags: ["#AIEvaluation", "#Observability"],
+    references: ["OpenAI Evals documentation; OpenTelemetry documentation, Traces"]
+  },
+  {
+    id: "user-feedback-loops",
+    area: "Evals",
+    level: "Intermediate",
+    question: "How should user feedback influence an AI system?",
+    notes: [
+      "Feedback can reveal real-world failure modes that a fixed evaluation set missed.",
+      "Feedback is often sparse, biased, or affected by who chooses to respond, so it is not automatically ground truth.",
+      "Combine it with review, representative evaluation, and privacy-aware data handling before changing a model or prompt."
+    ],
+    hashtags: ["#AIEvaluation", "#ResponsibleAI"],
+    references: ["NIST AI 600-1, Artificial Intelligence Risk Management Framework: Generative AI Profile"]
   }
 ] as const satisfies readonly InterviewTopic[];
 
