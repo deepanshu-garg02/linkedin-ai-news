@@ -4,7 +4,12 @@ import {
   type WorkflowStep
 } from "cloudflare:workers";
 import { parseFeed, parseFeedUrls, type FeedArticle } from "./feeds";
-import { buildPost } from "./post";
+import {
+  buildInterviewPrompt,
+  isTopicUsageState,
+  selectNextInterviewTopic
+} from "./interview";
+import { buildInterviewPost, buildPost } from "./post";
 import type { Env, WorkflowParams } from "./types";
 
 const STEP_RETRIES = {
@@ -14,6 +19,8 @@ const STEP_RETRIES = {
 const MAX_ARTICLES = 5;
 const DEDUPE_TTL_SECONDS = 90 * 24 * 60 * 60;
 const DEDUPE_INDEX_KEY = "posted-article-digests-v1";
+const INTERVIEW_TOPIC_USAGE_KEY = "interview-ladder-topic-usage-v1";
+const INDIA_UTC_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
 
 interface FeedResult {
   articles: FeedArticle[];
@@ -24,6 +31,11 @@ interface SelectedArticles {
   articles: FeedArticle[];
   feedFailures: string[];
   dedupeIndex: Record<string, number>;
+}
+
+function dailyPublicationKey(scheduledTime: number): string {
+  const day = new Date(scheduledTime + INDIA_UTC_OFFSET_MS).toISOString().slice(0, 10);
+  return `daily-publication-v1:${day}`;
 }
 
 async function fetchFeed(url: string): Promise<FeedArticle[]> {
@@ -42,6 +54,37 @@ async function dedupeKey(url: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url));
   const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
   return hex;
+}
+
+async function publishToLinkedIn(env: Env, commentary: string): Promise<{ postId: string | null }> {
+  const response = await fetch("https://api.linkedin.com/rest/posts", {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${env.LINKEDIN_ACCESS_TOKEN}`,
+      "content-type": "application/json",
+      "linkedin-version": env.LINKEDIN_VERSION,
+      "x-restli-protocol-version": "2.0.0"
+    },
+    body: JSON.stringify({
+      author: env.LINKEDIN_PERSON_URN,
+      commentary,
+      visibility: "PUBLIC",
+      distribution: {
+        feedDistribution: "MAIN_FEED",
+        targetEntities: [],
+        thirdPartyDistributionChannels: []
+      },
+      lifecycleState: "PUBLISHED",
+      isReshareDisabledByAuthor: false
+    }),
+    signal: AbortSignal.timeout(30_000)
+  });
+
+  if (!response.ok) {
+    throw new Error(`LinkedIn returned HTTP ${response.status}; check API permissions before retrying.`);
+  }
+
+  return { postId: response.headers.get("x-restli-id") };
 }
 
 function isDedupeIndex(value: unknown): value is Record<string, number> {
@@ -81,7 +124,7 @@ function buildPrompt(articles: FeedArticle[]): string {
 export class DailyNewsWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
   async run(event: WorkflowEvent<WorkflowParams>, step: WorkflowStep) {
     const scheduledTime = event.payload.scheduledTime;
-    if (!Number.isFinite(scheduledTime)) {
+    if (!Number.isFinite(scheduledTime) || !Number.isFinite(new Date(scheduledTime).getTime())) {
       throw new Error("Workflow payload is missing a valid scheduledTime.");
     }
     if (!this.env.LINKEDIN_ACCESS_TOKEN || !this.env.LINKEDIN_PERSON_URN) {
@@ -92,6 +135,17 @@ export class DailyNewsWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
     }
 
     const feedUrls = parseFeedUrls(this.env.AI_NEWS_FEEDS);
+    const publicationKey = dailyPublicationKey(scheduledTime);
+    const existingPublication = await step.do(
+      "check daily publication guard",
+      STEP_RETRIES,
+      () => this.env.NEWS_DEDUPE.get(publicationKey)
+    );
+    if (existingPublication !== null) {
+      console.log("A post is already recorded for this India schedule day", { publicationKey });
+      return { status: "skipped", reason: "already-posted-today" };
+    }
+
     const fetchedFeeds = await Promise.all(
       feedUrls.map(async (url, index): Promise<FeedResult> => {
         try {
@@ -151,8 +205,12 @@ export class DailyNewsWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
     );
 
     if (selected.articles.length === 0) {
-      console.log("No new AI news stories to publish", { feedFailures: selected.feedFailures.length });
-      return { status: "skipped", reason: "no-new-articles", feedFailures: selected.feedFailures };
+      return this.publishInterviewFallback(
+        step,
+        scheduledTime,
+        publicationKey,
+        selected.feedFailures
+      );
     }
 
     const draft = await step.do("draft LinkedIn post with Workers AI", STEP_RETRIES, async () => {
@@ -170,43 +228,17 @@ export class DailyNewsWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
     const published = await step.do(
       "publish post to LinkedIn",
       { retries: { limit: 0, delay: "1 second" }, timeout: "2 minutes" },
-      async () => {
-        const response = await fetch("https://api.linkedin.com/rest/posts", {
-          method: "POST",
-          headers: {
-            authorization: `Bearer ${this.env.LINKEDIN_ACCESS_TOKEN}`,
-            "content-type": "application/json",
-            "linkedin-version": this.env.LINKEDIN_VERSION,
-            "x-restli-protocol-version": "2.0.0"
-          },
-          body: JSON.stringify({
-            author: this.env.LINKEDIN_PERSON_URN,
-            commentary,
-            visibility: "PUBLIC",
-            distribution: {
-              feedDistribution: "MAIN_FEED",
-              targetEntities: [],
-              thirdPartyDistributionChannels: []
-            },
-            lifecycleState: "PUBLISHED",
-            isReshareDisabledByAuthor: false
-          }),
-          signal: AbortSignal.timeout(30_000)
-        });
-
-        if (!response.ok) {
-          throw new Error(`LinkedIn returned HTTP ${response.status}; check API permissions before retrying.`);
-        }
-
-        return { postId: response.headers.get("x-restli-id") };
-      }
+      () => publishToLinkedIn(this.env, commentary)
     );
 
-    await step.do("record published stories for deduplication", STEP_RETRIES, async () => {
+    await step.do("record published stories and daily publication", STEP_RETRIES, async () => {
       const dedupeIndex = { ...selected.dedupeIndex };
       for (const article of selected.articles) {
         dedupeIndex[await dedupeKey(article.url)] = scheduledTime;
       }
+      await this.env.NEWS_DEDUPE.put(publicationKey, "news", {
+        expirationTtl: DEDUPE_TTL_SECONDS
+      });
       await this.env.NEWS_DEDUPE.put(
         DEDUPE_INDEX_KEY,
         JSON.stringify(dedupeIndex),
@@ -220,6 +252,72 @@ export class DailyNewsWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
       postId: published.postId,
       articleCount: selected.articles.length,
       feedFailures: selected.feedFailures
+    };
+  }
+
+  private async publishInterviewFallback(
+    step: WorkflowStep,
+    scheduledTime: number,
+    publicationKey: string,
+    feedFailures: string[]
+  ) {
+    const topic = await step.do(
+      "select next AI Interview Ladder topic",
+      STEP_RETRIES,
+      async () => {
+        const storedUsage: unknown = await this.env.NEWS_DEDUPE.get(
+          INTERVIEW_TOPIC_USAGE_KEY,
+          "json"
+        );
+        if (storedUsage !== null && !isTopicUsageState(storedUsage)) {
+          throw new Error("Stored AI Interview Ladder topic history has an invalid shape.");
+        }
+        return selectNextInterviewTopic(storedUsage ?? {});
+      }
+    );
+
+    const draft = await step.do("draft AI Interview Ladder post with Workers AI", STEP_RETRIES, async () => {
+      const result = await this.env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", {
+        prompt: buildInterviewPrompt(topic),
+        max_tokens: 700
+      });
+      if (!result || typeof result.response !== "string") {
+        throw new Error("Workers AI did not return a text response for the interview topic.");
+      }
+      return result.response;
+    });
+    const commentary = buildInterviewPost(draft, topic);
+
+    const published = await step.do(
+      "publish AI Interview Ladder post to LinkedIn",
+      { retries: { limit: 0, delay: "1 second" }, timeout: "2 minutes" },
+      () => publishToLinkedIn(this.env, commentary)
+    );
+
+    await step.do("record AI Interview Ladder publication", STEP_RETRIES, async () => {
+      const storedUsage: unknown = await this.env.NEWS_DEDUPE.get(
+        INTERVIEW_TOPIC_USAGE_KEY,
+        "json"
+      );
+      if (storedUsage !== null && !isTopicUsageState(storedUsage)) {
+        throw new Error("Stored AI Interview Ladder topic history has an invalid shape.");
+      }
+      const usage = { ...(storedUsage ?? {}) };
+      usage[topic.id] = scheduledTime;
+
+      await this.env.NEWS_DEDUPE.put(publicationKey, `interview:${topic.id}`, {
+        expirationTtl: DEDUPE_TTL_SECONDS
+      });
+      await this.env.NEWS_DEDUPE.put(INTERVIEW_TOPIC_USAGE_KEY, JSON.stringify(usage));
+      return { topicId: topic.id };
+    });
+
+    return {
+      status: "posted",
+      contentType: "interview",
+      topicId: topic.id,
+      postId: published.postId,
+      feedFailures
     };
   }
 }

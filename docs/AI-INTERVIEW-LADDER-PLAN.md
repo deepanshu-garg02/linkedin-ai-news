@@ -1,0 +1,111 @@
+# AI Interview Ladder — Feature Plan
+
+**Status:** Implemented. Deployment is managed by the Cloudflare Workers Builds integration. See [v0](./v0.md) for the pre-fallback baseline.
+
+## Goal
+
+On days when there is no fresh, unposted AI news to share, publish one useful AI interview explainer instead of publishing nothing.
+
+The series title is **AI Interview Ladder | From Fundamentals to Frontiers**. Topics should help a technically curious professional prepare for AI interviews: clear enough to follow without specialist knowledge, but substantive enough to include real concepts and trade-offs.
+
+## Content principles
+
+- Keep every topic directly related to AI, machine learning, or building AI systems.
+- Aim for a balanced middle ground: explain necessary terminology, then connect it to a practical decision or implication.
+- Avoid both oversimplified analogies with no technical substance and research-paper-level detail.
+- Use a reviewed topic bank with trusted reference material. Workers AI may shape the writing, but should not invent topics, facts, benchmarks, or citations.
+- For interview-topic posts, keep reference links with the internal topic notes; do not append a source list to the LinkedIn post by default.
+- Maintain the current conversational style and finish with three to five relevant hashtags.
+
+## Proposed workflow
+
+1. Fetch configured feeds and filter stories using the existing freshness and deduplication rules.
+2. **If eligible news exists:** use the current news-posting path unchanged.
+3. **If at least one feed succeeded but no eligible news exists:** choose the next unused or least-recently-used interview topic and draft an explainer from its reviewed notes.
+4. Validate the draft against the normal post requirements, then publish it to the same LinkedIn profile.
+5. Record the topic as used only after LinkedIn confirms publication.
+6. **If all feeds fail:** fail visibly as the workflow does today; do not disguise a feed outage as a no-news day by publishing fallback content.
+
+This keeps news as the priority and allows no more than one post per workflow run.
+
+## Topic organization
+
+Use a progressive rotation from foundations to applied systems and production trade-offs. A starter bank could cover:
+
+| Area | Candidate topics |
+| --- | --- |
+| Model foundations | Attention and what it contributes; embeddings and semantic similarity; tokens, context windows, and their practical limits |
+| AI system design | RAG versus fine-tuning; retrieval quality and why chunking matters; tool calling versus agent orchestration |
+| Information retrieval | BM25; vector search; bi-encoders versus cross-encoders; hybrid retrieval and reranking |
+| Fine-tuning | Supervised fine-tuning; full fine-tuning versus LoRA/QLoRA; preference tuning such as RLHF and DPO; training-data quality |
+| Evaluation and reliability | How to evaluate an AI feature; grounding and hallucinations; guardrails versus evaluation |
+| Production trade-offs | Choosing a model across quality, latency, and cost; quantization and its trade-offs; monitoring quality as inputs and usage change |
+
+These are candidates, not a locked syllabus. Each topic card should contain a topic ID, area, difficulty, key explanation, one useful nuance or trade-off, and internal references.
+
+## Post structure
+
+Each post should:
+
+1. Open with an interview-style question or a direct, specific hook.
+2. Give a clear answer in everyday professional language.
+3. Explain one practical implication, example, or trade-off.
+4. End with a memorable takeaway, not generic engagement bait.
+5. Include three to five relevant hashtags on the final line.
+
+Keep the post within the existing character limit and do not add URLs, an AI-generated preamble, or a separate sources section.
+
+### Hashtag strategy
+
+Use a mix that helps readers recognize the series and discover it through relevant AI communities:
+
+- Include the recurring series hashtag `#AIInterviewLadder`.
+- Add one broad community/discovery tag such as `#AICommunity`, `#ArtificialIntelligence`, or `#MachineLearning`.
+- Add one or two tags specific to the topic, such as `#RAG`, `#LLM`, or `#MLOps`.
+- Keep the total to three to five; choose tags for relevance rather than adding trending or unrelated tags.
+
+## Example
+
+**AI Interview Ladder | From Fundamentals to Frontiers**
+
+**RAG or fine-tuning: how do you choose?**
+
+Use retrieval-augmented generation (RAG) when a model needs current or private information, or when answers should be grounded in material that can be retrieved and checked.
+
+Fine-tuning is better suited to consistent task behavior, formats, or specialized patterns. It is usually not the right way to keep changing facts up to date.
+
+Some systems use both: retrieval supplies fresh context; fine-tuning shapes how the model responds.
+
+**A useful rule of thumb: changing knowledge → RAG; changing behavior → fine-tuning.**
+
+#AIInterviewLadder #AICommunity #RAG #LLM
+
+## State and duplicate protection
+
+- Keep interview-topic usage separate from the existing article URL deduplication data.
+- Rotate through the topic bank before reusing a topic; update usage only after confirmed publication.
+- Add a per-India-day publication marker so a manual rerun does not intentionally create a second post of either type for that day.
+- The current KV store is eventually consistent, not a transactional lock. Avoid concurrent manual triggers; if strict protection against simultaneous runs becomes necessary, evaluate a Durable Object rather than treating KV as atomic.
+
+## Failure handling
+
+- If topic selection or drafting fails, surface a failed workflow; do not publish a blank or success-shaped fallback.
+- Validate the generated post for length, required structure, and hashtags before sending it.
+- Keep LinkedIn publishing to a single attempt. If the request times out or returns an ambiguous error, inspect LinkedIn before retrying.
+- Do not mark the topic as published unless the LinkedIn publish step succeeds.
+
+## Acceptance criteria
+
+- Fresh eligible news still takes priority and follows the current path.
+- A healthy feed run with no eligible stories selects and publishes one interview topic.
+- All-feed failure does not trigger an interview post.
+- Topic rotation avoids recent repeats and is updated only after a confirmed post.
+- A scheduled run and a same-day manual rerun do not intentionally publish a second post of either type.
+- The generated copy stays balanced: understandable to a technically curious professional, technically meaningful, accurate to the reviewed topic notes, and within the post limit.
+- Existing hashtag, natural-tone, and no-source-list conventions are preserved.
+
+## Rollout and operations
+
+- Pushing the implementation to `main` triggers the connected Cloudflare Workers Builds deployment.
+- The first manual or scheduled run can publish publicly; inspect the Workflow result and LinkedIn feed before manually retrying an ambiguous publish.
+- The existing news path remains first priority. A fallback post is generated only when at least one source succeeds and there are no eligible, unposted stories.

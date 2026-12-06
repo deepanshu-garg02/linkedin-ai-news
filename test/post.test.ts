@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildPost } from "../src/post";
+import { INTERVIEW_TOPICS } from "../src/interview";
+import { buildInterviewPost, buildPost } from "../src/post";
 import type { FeedArticle } from "../src/feeds";
 
 const articles: FeedArticle[] = [
@@ -31,5 +32,33 @@ describe("buildPost", () => {
     const post = buildPost("AI news roundup.", articles);
 
     expect(post.endsWith("#AI #ArtificialIntelligence #TechNews")).toBe(true);
+  });
+});
+
+describe("buildInterviewPost", () => {
+  it("uses series and community hashtags without adding a sources section", () => {
+    const post = buildInterviewPost(
+      "RAG can retrieve fresh material, while fine-tuning shapes repeated behavior. #ModelGenerated\n\nSources:\nhttps://example.com/reference",
+      INTERVIEW_TOPICS[3]
+    );
+
+    expect(post).toContain("AI Interview Ladder | From Fundamentals to Frontiers");
+    expect(post).toContain("#AIInterviewLadder #AICommunity #RAG #LLM");
+    expect(post).not.toContain("#ModelGenerated");
+    expect(post).not.toContain("Sources:");
+    expect(post).not.toContain("https://");
+    expect(post.length).toBeLessThanOrEqual(3000);
+  });
+
+  it("rejects an empty model draft", () => {
+    expect(() => buildInterviewPost(" #generated ", INTERVIEW_TOPICS[0])).toThrow(
+      "empty interview draft"
+    );
+  });
+
+  it("rejects interview drafts over 900 characters", () => {
+    expect(() => buildInterviewPost("x".repeat(901), INTERVIEW_TOPICS[0])).toThrow(
+      "exceeds 900 characters"
+    );
   });
 });

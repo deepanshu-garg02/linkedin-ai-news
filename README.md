@@ -1,6 +1,6 @@
 # Daily LinkedIn AI news automation
 
-Cloudflare Worker + Workflow that fetches RSS/Atom feeds, selects stories published in the previous 24 hours, drafts a sourced post with Workers AI (`@cf/meta/llama-4-scout-17b-16e-instruct`), and publishes it to a LinkedIn member account. Posts open with “AI Pulse | The Signals Shaping Tomorrow” and end with three to five relevant hashtags. Hashed article URLs are deduplicated in a Workers KV index for 90 days.
+Cloudflare Worker + Workflow that fetches RSS/Atom feeds, selects stories published in the previous 24 hours, drafts a sourced post with Workers AI (`@cf/meta/llama-4-scout-17b-16e-instruct`), and publishes it to a LinkedIn member account. If feeds are available but there is no eligible news, it can instead publish a reviewed AI interview topic from the “AI Interview Ladder” series. News posts open with “AI Pulse | The Signals Shaping Tomorrow”; interview posts use “AI Interview Ladder | From Fundamentals to Frontiers.” Hashed article URLs are deduplicated in a Workers KV index for 90 days.
 
 Current sources cover technology journalism and research: TechCrunch AI, Hugging Face, MIT Technology Review AI, and Google DeepMind. Feed entries explicitly categorized as sponsored or advertorial are skipped.
 
@@ -37,7 +37,8 @@ The Workers AI binding and Workflow are declared in `wrangler.jsonc`. `LINKEDIN_
 ## Operational notes
 
 - The LinkedIn publish step is deliberately configured for a single attempt. If the request times out or returns an error, inspect the LinkedIn account before manually retrying; the remote API may have accepted a request whose response was lost.
-- Hashed article URLs are checked and written using one KV index. KV is eventually consistent, so it is suitable for the single daily schedule but is not a transactional lock for simultaneous runs.
+- Hashed article URLs, interview-topic rotation, and the per-day publication marker are stored in Workers KV. KV is eventually consistent, so it is suitable for the single daily schedule but is not a transactional lock for simultaneous runs; avoid concurrent manual triggers.
 - Feed failures are logged and included in the Workflow result. The run continues if at least one source is available; if all feeds fail, the Workflow fails instead of publishing an empty post.
-- A run with no eligible, unposted stories completes without publishing.
+- When at least one feed succeeds but there are no eligible, unposted stories, the Workflow drafts an interview explainer from the reviewed topic bank. If all feeds fail, it does not use this fallback.
+- The AI Interview Ladder topic bank is in `src/interview.ts`, covering model foundations, retrieval (BM25, vector search, and encoder-based ranking), fine-tuning techniques, evaluation, and production trade-offs. Each fallback post includes the series tag, a broad AI community tag, and topic-specific hashtags.
 - Use `npx wrangler workflows instances list linkedin-ai-news-digest` to inspect Workflow runs.
