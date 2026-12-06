@@ -714,7 +714,9 @@ export function selectNextInterviewTopic(usage: TopicUsageState): InterviewTopic
 export function buildInterviewPrompt(topic: InterviewTopic): string {
   return [
     "Write one concise LinkedIn explainer for a technically curious professional preparing for AI interviews.",
-    "Aim for the middle ground: clear to a reader who knows basic technology, but substantive enough to show real AI understanding.",
+    "Target an editorial balance of roughly 65% technical substance and 35% accessible explanation; treat this as a writing guide, not a literal word-count split.",
+    "Spend most of the post explaining the AI concept, how it works, and a meaningful limitation or trade-off; use the rest to define jargon briefly and connect it to an intuitive example or practical implication.",
+    "Assume the reader has basic technology knowledge. Keep the technical detail interview-worthy without turning the post into a research-paper explanation or relying on a forced analogy.",
     "Use only the reviewed notes below. Do not invent facts, benchmark numbers, citations, or claims beyond those notes.",
     "Open with the interview question or a direct answer, explain necessary terms briefly, and include one practical implication or trade-off.",
     "Write in natural, conversational language. Avoid corporate filler, generic introductions, and engagement-bait endings.",

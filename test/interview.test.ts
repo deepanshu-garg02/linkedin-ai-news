@@ -72,6 +72,8 @@ describe("AI Interview Ladder topics", () => {
     const prompt = buildInterviewPrompt(INTERVIEW_TOPICS[3]);
 
     expect(prompt).toContain("Use only the reviewed notes below.");
+    expect(prompt).toContain("roughly 65% technical substance and 35% accessible explanation");
+    expect(prompt).toContain("not a literal word-count split");
     expect(prompt).toContain("RAG");
     expect(prompt).not.toContain("arXiv");
     expect(prompt).toContain("Do not include Markdown headings, hashtags, URLs, citations");

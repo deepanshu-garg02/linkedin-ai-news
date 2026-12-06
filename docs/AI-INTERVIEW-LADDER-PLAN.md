@@ -11,7 +11,7 @@ The series title is **AI Interview Ladder | From Fundamentals to Frontiers**. To
 ## Content principles
 
 - Keep every topic directly related to AI, machine learning, or building AI systems.
-- Aim for a balanced middle ground: explain necessary terminology, then connect it to a practical decision or implication.
+- Target roughly 65% technical substance and 35% accessible explanation as an editorial guide, not a literal word-count split. Explain the core mechanism and a meaningful trade-off, define jargon briefly, and connect the concept to a practical implication.
 - Avoid both oversimplified analogies with no technical substance and research-paper-level detail.
 - Use a reviewed topic bank with trusted reference material. Workers AI may shape the writing, but should not invent topics, facts, benchmarks, or citations.
 - For interview-topic posts, keep reference links with the internal topic notes; do not append a source list to the LinkedIn post by default.
