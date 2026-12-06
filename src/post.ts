@@ -1,6 +1,7 @@
 import type { FeedArticle } from "./feeds";
 
 const LINKEDIN_POST_LIMIT = 3000;
+const POST_HEADER = "AI Pulse | The Signals Shaping Tomorrow";
 const FALLBACK_HASHTAGS = ["#AI", "#ArtificialIntelligence", "#TechNews"];
 
 export function buildPost(draft: string, articles: FeedArticle[]): string {
@@ -35,7 +36,7 @@ export function buildPost(draft: string, articles: FeedArticle[]): string {
   if (!body) throw new Error("Workers AI returned an empty draft.");
 
   const sources = articles.map(({ title, url }) => `- ${title}\n  ${url}`).join("\n");
-  const post = `${body}\n\nSources:\n${sources}\n\n${hashtags.join(" ")}`;
+  const post = `${POST_HEADER}\n\n${body}\n\nSources:\n${sources}\n\n${hashtags.join(" ")}`;
   if (Array.from(post).length > LINKEDIN_POST_LIMIT) {
     throw new Error("Generated post exceeds LinkedIn's 3,000-character limit.");
   }

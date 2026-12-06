@@ -1,6 +1,6 @@
 # Daily LinkedIn AI news automation
 
-Cloudflare Worker + Workflow that fetches RSS/Atom feeds, selects stories published in the previous 24 hours, drafts a sourced post with Workers AI (`@cf/meta/llama-4-scout-17b-16e-instruct`), and publishes it to a LinkedIn member account with three to five relevant hashtags in the footer. Hashed article URLs are deduplicated in a Workers KV index for 90 days.
+Cloudflare Worker + Workflow that fetches RSS/Atom feeds, selects stories published in the previous 24 hours, drafts a sourced post with Workers AI (`@cf/meta/llama-4-scout-17b-16e-instruct`), and publishes it to a LinkedIn member account. Posts open with “AI Pulse | The Signals Shaping Tomorrow” and end with three to five relevant hashtags. Hashed article URLs are deduplicated in a Workers KV index for 90 days.
 
 The Worker runs daily at **03:00 UTC (08:30 IST)**. It is separate from the portfolio's static Cloudflare Pages site.
 

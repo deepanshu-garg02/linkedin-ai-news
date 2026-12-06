@@ -18,6 +18,7 @@ describe("buildPost", () => {
       articles
     );
 
+    expect(post.startsWith("AI Pulse | The Signals Shaping Tomorrow\n\nAI news roundup.")).toBe(true);
     expect(post).not.toContain("## Post");
     expect(post).not.toContain("Source links will be appended separately.");
     expect(post).toContain("Sources:\n- AI policy update\n  https://example.com/ai-policy");
