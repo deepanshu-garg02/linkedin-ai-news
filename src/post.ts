@@ -26,7 +26,7 @@ export function buildPost(draft: string, articles: FeedArticle[]): string {
 
   const body = draft
     .replace(/^\s{0,3}#{1,6}\s*(?:linkedin\s+)?post\s*$/gim, "")
-    .replace(/\bsource links (?:will be|are) appended separately\.?/gi, "")
+    .replace(/\b(?:source links|sources?|links)\s+(?:(?:will|are)\s+)?(?:be\s+)?(?:appended|added|included)(?:\s+(?:separately|below))?\.?/gi, "")
     .replace(/#[\p{L}\p{N}_]+/gu, "")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]+\n/g, "\n")
