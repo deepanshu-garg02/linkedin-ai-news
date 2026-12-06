@@ -68,6 +68,65 @@ describe("AI Interview Ladder topics", () => {
     ]));
   });
 
+  it("adds the planned expansion cards without duplicating existing topics", () => {
+    const newTopicIds = [
+      "tokenizer-bias",
+      "rope-scaling",
+      "attention-sinks",
+      "mixture-of-experts",
+      "logit-bias",
+      "conformal-prediction",
+      "ring-attention",
+      "medusa-decoding",
+      "differential-privacy",
+      "parallel-hypothesis-search",
+      "disposable-workers-and-external-state",
+      "cross-agent-verification",
+      "event-driven-agent-wakeups",
+      "difficulty-aware-strategy-switching"
+    ];
+    const topicsById = new Map<string, (typeof INTERVIEW_TOPICS)[number]>(
+      INTERVIEW_TOPICS.map((topic) => [topic.id, topic])
+    );
+
+    expect(new Set(INTERVIEW_TOPICS.map(({ id }) => id)).size).toBe(INTERVIEW_TOPICS.length);
+    for (const id of newTopicIds) {
+      const topic = topicsById.get(id);
+      expect(topic, `missing topic: ${id}`).toBeDefined();
+      expect(topic?.notes.length).toBeGreaterThanOrEqual(2);
+      expect(topic?.references.length).toBeGreaterThan(0);
+      expect(topic?.hashtags.every((tag) => /^#[\p{L}\p{N}_]+$/u.test(tag))).toBe(true);
+    }
+  });
+
+  it("rotates to unseen expansion topics without resetting existing usage", () => {
+    const newTopicIds = new Set([
+      "tokenizer-bias",
+      "rope-scaling",
+      "attention-sinks",
+      "mixture-of-experts",
+      "logit-bias",
+      "conformal-prediction",
+      "ring-attention",
+      "medusa-decoding",
+      "differential-privacy",
+      "parallel-hypothesis-search",
+      "disposable-workers-and-external-state",
+      "cross-agent-verification",
+      "event-driven-agent-wakeups",
+      "difficulty-aware-strategy-switching"
+    ]);
+    const existingUsage = Object.fromEntries(
+      INTERVIEW_TOPICS
+        .filter(({ id }) => !newTopicIds.has(id))
+        .map(({ id }) => [id, 100])
+    );
+
+    expect(selectNextInterviewTopic(existingUsage).id).toBe("tokenizer-bias");
+    expect(selectNextInterviewTopic({ "tokenizer-bias": 200, ...existingUsage }).id)
+      .toBe("rope-scaling");
+  });
+
   it("grounds the draft prompt in reviewed notes and excludes source links", () => {
     const prompt = buildInterviewPrompt(INTERVIEW_TOPICS[3]);
 

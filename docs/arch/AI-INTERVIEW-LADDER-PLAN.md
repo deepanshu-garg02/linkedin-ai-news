@@ -34,11 +34,11 @@ The reviewed bank in `src/interview.ts` is curated from a broader 100-concept ro
 
 | Pillar | Representative coverage |
 | --- | --- |
-| LLM Concepts | Tokenization, attention, embeddings, context windows, decoding, structured outputs, multimodal models, fine-tuning, quantization, and distillation |
-| AI System Design | RAG and retrieval, BM25 and vector search, model routing, caching, streaming and latency, inference serving, rate limits, and cost trade-offs |
-| AI Agents | Tool calling, agent loops, planning, memory, MCP, human approval, checkpoints, and multi-agent orchestration |
-| Backend | Retries and idempotency, background jobs, authentication and tenant isolation, data integrity, validation, and observability |
-| Evals | Golden datasets, error analysis, LLM judges, retrieval and trajectory evaluation, regression checks, tracing, and user feedback |
+| LLM Concepts | Tokenization and tokenizer bias, attention and attention sinks, embeddings, context windows and RoPE scaling, decoding, structured outputs, multimodal models, fine-tuning, quantization, MoE, and distillation |
+| AI System Design | RAG and retrieval, BM25 and vector search, model routing, caching, streaming and latency, inference serving, speculative and Medusa decoding, Ring Attention, rate limits, and cost trade-offs |
+| AI Agents | Tool calling, agent loops, planning, memory, MCP, human approval, checkpoints, multi-agent orchestration, parallel search, disposable workers, and event-driven coordination |
+| Backend | Retries and idempotency, background jobs, authentication and tenant isolation, differential privacy, data integrity, validation, and observability |
+| Evals | Golden datasets, error analysis, LLM judges, conformal prediction, cross-agent verification, retrieval and trajectory evaluation, regression checks, tracing, and user feedback |
 
 Overlapping entries are combined where they teach the same core decision. Vendor-specific frameworks and products (for example, LangGraph, the OpenAI Agents SDK, and Langfuse) are examples or references rather than separate evergreen topics. Each topic card contains a stable ID, pillar, level, interview question, reviewed notes, relevant hashtags, and internal references.
 

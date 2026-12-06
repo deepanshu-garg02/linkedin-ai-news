@@ -30,7 +30,8 @@ export const INTERVIEW_TOPICS = [
     question: "What is an embedding, and why is it useful?",
     notes: [
       "An embedding maps an item such as text into a numeric vector that can be compared with other vectors.",
-      "Similarity can help retrieve semantically related material, but similarity is not proof that two statements are equivalent or true."
+      "Cosine similarity measures an angle between vectors, not whether passages are relevant, entail one another, or are true.",
+      "Use similarity as a retrieval signal and evaluate thresholds against representative queries and labeled relevance judgments."
     ],
     hashtags: ["#Embeddings", "#NLP"],
     references: ["Reimers and Gurevych, Sentence-BERT (2019), arXiv:1908.10084"]
@@ -71,7 +72,7 @@ export const INTERVIEW_TOPICS = [
     notes: [
       "Supervised fine-tuning describes learning from example inputs and desired outputs; it does not require updating every model parameter.",
       "LoRA trains small low-rank adapter weights while leaving the base weights frozen. QLoRA combines adapter training with a quantized base model to reduce memory requirements.",
-      "These methods trade compute and memory against flexibility and quality; evaluate the resulting model on representative tasks."
+      "Adapter rank, training data, quantization, and deployment choices affect memory, flexibility, and quality; evaluate the resulting model on representative tasks."
     ],
     hashtags: ["#FineTuning", "#LoRA"],
     references: [
@@ -299,10 +300,10 @@ export const INTERVIEW_TOPICS = [
     id: "decoding-controls",
     area: "LLM Concepts",
     level: "Intermediate",
-    question: "How do temperature and top-p affect text generation?",
+    question: "How do temperature sampling and top-p affect text generation?",
     notes: [
-      "Temperature reshapes the next-token probability distribution, while top-p samples from a probability-ranked subset.",
-      "These settings influence variability but do not make a model reliably factual or guarantee identical outputs.",
+      "Temperature scales next-token logits before sampling, while top-p restricts sampling to a probability-ranked set of tokens.",
+      "These controls affect output variability; they do not establish factuality, guarantee semantic constraints, or make generation deterministic.",
       "Tune them against the task and evaluate the resulting behavior rather than assuming one setting is universally best."
     ],
     hashtags: ["#LLM", "#GenerativeAI"],
@@ -436,7 +437,7 @@ export const INTERVIEW_TOPICS = [
     notes: [
       "A smaller draft model proposes tokens that a larger target model verifies in parallel.",
       "The target model can preserve its output distribution while accepting some draft tokens, but speedups depend on how often proposals are accepted.",
-      "Benchmark end-to-end latency and resource use; the technique is not beneficial for every model pair or workload."
+      "Unlike Medusa-style decoding heads, classic speculative decoding uses a separate draft model; benchmark end-to-end latency because neither approach helps every workload."
     ],
     hashtags: ["#Inference", "#LLM"],
     references: ["Leviathan, Kalman, and Matias, Fast Inference from Transformers via Speculative Decoding (2023), arXiv:2211.17192"]
@@ -500,8 +501,8 @@ export const INTERVIEW_TOPICS = [
     question: "What is the difference between short-term and long-term agent memory?",
     notes: [
       "Short-term memory holds task context during an interaction; long-term memory persists selected information across tasks or sessions.",
-      "Persisted memory can become stale, expose sensitive data, or cross user boundaries if retention and access are not controlled.",
-      "Store only information with a clear purpose, provenance, expiry, and deletion policy."
+      "Episodic memory can retain concise lessons from prior successes or failures, but a stored explanation may itself be wrong and should be checked before reuse.",
+      "Persisted memory can become stale, expose sensitive data, or cross user boundaries; define purpose, provenance, access, expiry, and deletion."
     ],
     hashtags: ["#AIAgents", "#ResponsibleAI"],
     references: ["Park et al., Generative Agents: Interactive Simulacra of Human Behavior (2023), arXiv:2304.03442"]
@@ -526,7 +527,7 @@ export const INTERVIEW_TOPICS = [
     question: "When should an agent pause for human approval?",
     notes: [
       "Human approval is valuable before actions that are costly, irreversible, privacy-sensitive, or externally visible.",
-      "Checkpoints can preserve task state while waiting, but the approval must be bound to the exact action and relevant context.",
+      "A durable checkpoint can preserve task state while waiting; shared external state can coordinate disposable workers, but is distinct from a workflow checkpoint.",
       "Use policy-based controls for routine actions; do not rely on a human prompt as the only safety mechanism."
     ],
     hashtags: ["#AIAgents", "#ResponsibleAI"],
@@ -538,9 +539,9 @@ export const INTERVIEW_TOPICS = [
     level: "Advanced",
     question: "When does multi-agent orchestration help more than one agent?",
     notes: [
-      "Specialized agents can divide work or provide independent perspectives, coordinated by a handoff or orchestrator-worker design.",
-      "Coordination adds latency, cost, failure points, and opportunities for duplicated or conflicting work.",
-      "Compare against a single-agent or deterministic baseline before adding agents."
+      "Specialized agents can divide work, explore candidate approaches in parallel, or independently review a result, coordinated by an orchestrator.",
+      "A separate reviewer can catch errors but is not automatically independent or correct, especially when it shares the same model, evidence, or assumptions.",
+      "Parallel work adds latency, cost, and coordination; compare against a single-agent or deterministic baseline and define how conflicting results are resolved."
     ],
     hashtags: ["#AIAgents", "#AIArchitecture"],
     references: ["Wu et al., AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation (2023), arXiv:2308.08155"]
@@ -564,8 +565,8 @@ export const INTERVIEW_TOPICS = [
     level: "Intermediate",
     question: "When should a slow AI task run as a background job?",
     notes: [
-      "A queue and background worker can decouple long-running work from a short-lived user request.",
-      "Production job systems need durable state, retry limits, idempotency, and a way to report progress or failure.",
+      "A queue and bounded, disposable worker can decouple long-running work from a short-lived request; an event can wake a coordinator when results are ready instead of continuous polling.",
+      "Persist task inputs, outputs, and progress outside the worker so another worker can resume; production systems need retry limits, idempotency, and explicit failure reporting.",
       "Use synchronous execution when the task is predictably quick and the user needs the result immediately."
     ],
     hashtags: ["#BackendEngineering", "#AIEngineering"],
@@ -690,6 +691,209 @@ export const INTERVIEW_TOPICS = [
     ],
     hashtags: ["#AIEvaluation", "#ResponsibleAI"],
     references: ["NIST AI 600-1, Artificial Intelligence Risk Management Framework: Generative AI Profile"]
+  },
+  {
+    id: "tokenizer-bias",
+    area: "LLM Concepts",
+    level: "Intermediate",
+    question: "How can tokenization affect model behavior and cost across languages?",
+    notes: [
+      "A tokenizer can represent equivalent content with different numbers of tokens across languages, names, code, or unusual strings, affecting context use, latency, and API cost.",
+      "Tokenization is one contributor to unequal model experience, not a complete explanation of differences in model quality across languages.",
+      "Measure token counts and task quality on the languages and inputs the application actually serves."
+    ],
+    hashtags: ["#Tokenization", "#MultilingualAI"],
+    references: ["Petrov et al., Language Model Tokenizers Introduce Unfairness Between Languages (2023), arXiv:2305.15425"]
+  },
+  {
+    id: "rope-scaling",
+    area: "LLM Concepts",
+    level: "Advanced",
+    question: "How can RoPE scaling extend a model's context length?",
+    notes: [
+      "Rotary Position Embedding (RoPE) encodes token positions through rotations that shape relative-position information in attention.",
+      "Context-extension methods rescale or adapt positional frequencies so a model can operate beyond its original training length.",
+      "A larger configured window does not guarantee reliable use of distant information; evaluate long-context retrieval and quality on the target model."
+    ],
+    hashtags: ["#Transformers", "#LLM"],
+    references: [
+      "Su et al., RoFormer: Enhanced Transformer with Rotary Position Embedding (2021), arXiv:2104.09864",
+      "Peng et al., YaRN: Efficient Context Window Extension of Large Language Models (2023), arXiv:2309.00071"
+    ]
+  },
+  {
+    id: "attention-sinks",
+    area: "LLM Concepts",
+    level: "Advanced",
+    question: "What are attention sinks, and why can they matter for streaming generation?",
+    notes: [
+      "Some language models assign strong attention to initial tokens even when those tokens are not semantically important.",
+      "Keeping a small set of initial-token key/value states alongside a recent sliding window can help preserve streaming performance.",
+      "This is an observed behavior and serving technique, not a universal explanation of attention or a guarantee of unlimited context."
+    ],
+    hashtags: ["#Transformers", "#Inference"],
+    references: ["Xiao et al., Efficient Streaming Language Models with Attention Sinks (2023), arXiv:2309.17453"]
+  },
+  {
+    id: "mixture-of-experts",
+    area: "LLM Concepts",
+    level: "Advanced",
+    question: "How does a Mixture-of-Experts model route a token?",
+    notes: [
+      "A gating or router network selects a sparse subset of expert networks to process an input, so only part of the model's total parameters may be active for a token.",
+      "A high total parameter count does not mean every parameter is used on every token; routing and expert load balancing affect quality and utilization.",
+      "Sparse activation can reduce per-token computation while adding memory, communication, and serving complexity."
+    ],
+    hashtags: ["#MixtureOfExperts", "#LLM"],
+    references: [
+      "Shazeer et al., Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer (2017), arXiv:1701.06538",
+      "Fedus, Zoph, and Shazeer, Switch Transformers (2021), arXiv:2101.03961"
+    ]
+  },
+  {
+    id: "logit-bias",
+    area: "LLM Concepts",
+    level: "Intermediate",
+    question: "What does logit bias change during text generation?",
+    notes: [
+      "A logit bias adjusts selected token scores before sampling, making those token IDs more or less likely to be generated.",
+      "A word may map to multiple token IDs, and changing token probabilities does not reliably enforce a semantic rule or produce correct reasoning.",
+      "Use constrained decoding or validate the result when an application needs a strict output format or policy."
+    ],
+    hashtags: ["#LLM", "#GenerativeAI"],
+    references: ["OpenAI API documentation, Create a response: logit_bias parameter"]
+  },
+  {
+    id: "conformal-prediction",
+    area: "Evals",
+    level: "Advanced",
+    question: "How can conformal prediction provide calibrated prediction sets?",
+    notes: [
+      "Conformal prediction uses calibration examples and a scoring rule to construct prediction sets or intervals with a target marginal coverage guarantee under exchangeability assumptions.",
+      "The guarantee concerns coverage over a data distribution, not certainty that every individual prediction is correct.",
+      "Distribution shift or violations of the assumptions can weaken coverage, so monitor calibration and evaluate on relevant data."
+    ],
+    hashtags: ["#AIEvaluation", "#Uncertainty"],
+    references: ["Angelopoulos and Bates, A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification (2021), arXiv:2107.07511"]
+  },
+  {
+    id: "ring-attention",
+    area: "AI System Design",
+    level: "Advanced",
+    question: "How does Ring Attention distribute long-sequence attention across devices?",
+    notes: [
+      "Ring Attention partitions sequence blocks across devices and circulates key/value blocks so each device can compute blockwise attention over a longer sequence.",
+      "Overlapping communication with computation can improve use of distributed hardware, but performance depends on sequence length, device count, and communication costs.",
+      "It changes how long-context computation is distributed; it does not make attention free or guarantee better long-context reasoning."
+    ],
+    hashtags: ["#AIInfrastructure", "#Transformers"],
+    references: ["Liu et al., Ring Attention with Blockwise Transformers for Near-Infinite Context (2023), arXiv:2310.01889"]
+  },
+  {
+    id: "medusa-decoding",
+    area: "AI System Design",
+    level: "Advanced",
+    question: "How do Medusa heads accelerate autoregressive decoding?",
+    notes: [
+      "Medusa adds prediction heads that propose multiple future tokens, then uses tree-based attention to verify candidate continuations together.",
+      "Unlike classic speculative decoding, Medusa does not require a separate draft model, though it introduces its own training and verification trade-offs.",
+      "Measure accepted tokens and end-to-end latency; extra heads do not improve every model or workload."
+    ],
+    hashtags: ["#Inference", "#LLM"],
+    references: ["Cai et al., Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads (2024), arXiv:2401.10774"]
+  },
+  {
+    id: "differential-privacy",
+    area: "Backend",
+    level: "Advanced",
+    question: "What does differential privacy guarantee, and what trade-off does it introduce?",
+    notes: [
+      "Differential privacy bounds how much an individual's data can influence a computation, commonly summarized through privacy parameters such as epsilon and delta.",
+      "Methods such as DP-SGD clip per-example gradients and add calibrated noise, trading some model utility for a formal privacy guarantee.",
+      "Differential privacy is not synonymous with anonymization; the guarantee depends on correct implementation, accounting, and the defined privacy unit."
+    ],
+    hashtags: ["#Privacy", "#ResponsibleAI"],
+    references: [
+      "Dwork and Roth, The Algorithmic Foundations of Differential Privacy (2014)",
+      "Abadi et al., Deep Learning with Differential Privacy (2016), arXiv:1607.00133"
+    ]
+  },
+  {
+    id: "parallel-hypothesis-search",
+    area: "AI Agents",
+    level: "Advanced",
+    question: "When should an agent system explore several candidate approaches in parallel?",
+    notes: [
+      "Parallel hypothesis search assigns independent workers different candidate approaches, then compares their evidence or outputs against shared criteria.",
+      "It can broaden exploration for open-ended tasks, but adds model calls, coordination, and correlated-error risk when workers share models or assumptions.",
+      "Set a budget and stopping rule, and compare the result with a focused single-agent baseline."
+    ],
+    hashtags: ["#AIAgents", "#AIArchitecture"],
+    references: [
+      "Yao et al., Tree of Thoughts: Deliberate Problem Solving with Large Language Models (2023), arXiv:2305.10601",
+      "Du et al., Improving Factuality and Reasoning in Language Models through Multiagent Debate (2023), arXiv:2305.14325"
+    ]
+  },
+  {
+    id: "disposable-workers-and-external-state",
+    area: "AI Agents",
+    level: "Advanced",
+    question: "How can disposable workers coordinate through durable external state?",
+    notes: [
+      "A planner can give a worker a bounded task; the worker writes its result and progress to durable shared state and then exits.",
+      "A later worker can resume from that state instead of depending on one long-lived agent context, but state needs ownership, versioning, and conflict handling.",
+      "Persist only task-relevant information and keep secrets and unnecessary personal data out of shared state."
+    ],
+    hashtags: ["#AIAgents", "#AIArchitecture"],
+    references: [
+      "Cloudflare Workflows documentation, Durable execution",
+      "LangGraph documentation, Persistence and checkpoints"
+    ]
+  },
+  {
+    id: "cross-agent-verification",
+    area: "Evals",
+    level: "Advanced",
+    question: "How can an independent agent verify another agent's result?",
+    notes: [
+      "A verifier can check a worker's claims, evidence, tool calls, or output against explicit acceptance criteria rather than simply asking whether it looks correct.",
+      "A separate agent may catch errors, but it is not automatically independent or accurate, especially when it shares the same model, evidence, or assumptions.",
+      "Use external checks or human review for high-impact decisions and evaluate verifier precision and missed errors."
+    ],
+    hashtags: ["#AIEvaluation", "#AIAgents"],
+    references: [
+      "Dhuliawala et al., Chain-of-Verification Reduces Hallucination in Large Language Models (2023), arXiv:2309.11495",
+      "Du et al., Improving Factuality and Reasoning in Language Models through Multiagent Debate (2023), arXiv:2305.14325"
+    ]
+  },
+  {
+    id: "event-driven-agent-wakeups",
+    area: "AI Agents",
+    level: "Intermediate",
+    question: "How can an event-driven system resume an agent planner when work is ready?",
+    notes: [
+      "A worker can publish a completion event that wakes a planner or starts the next workflow step, avoiding continuous polling.",
+      "Events can be delayed, duplicated, or delivered out of order, so consumers need durable state, idempotency, and explicit retry handling.",
+      "Use event-driven wakeups when work is asynchronous; a simple synchronous call may be clearer for short tasks."
+    ],
+    hashtags: ["#AIAgents", "#DistributedSystems"],
+    references: ["Cloudflare Workflows documentation, Events and step execution"]
+  },
+  {
+    id: "difficulty-aware-strategy-switching",
+    area: "AI Agents",
+    level: "Advanced",
+    question: "How can an agent system choose between focused work and broad exploration?",
+    notes: [
+      "A controller can estimate task difficulty and choose a strategy such as a direct attempt, deeper sequential reasoning, or parallel candidate exploration.",
+      "Difficulty estimates are uncertain; overestimating can waste calls, while underestimating can skip useful exploration.",
+      "Set explicit cost and stopping budgets, and evaluate strategy selection against task outcomes rather than assuming harder-looking prompts need more agents."
+    ],
+    hashtags: ["#AIAgents", "#AIEngineering"],
+    references: [
+      "Yao et al., Tree of Thoughts: Deliberate Problem Solving with Large Language Models (2023), arXiv:2305.10601",
+      "Wu et al., AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation (2023), arXiv:2308.08155"
+    ]
   }
 ] as const satisfies readonly InterviewTopic[];
 
