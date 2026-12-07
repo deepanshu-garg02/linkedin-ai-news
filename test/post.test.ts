@@ -33,6 +33,35 @@ describe("buildPost", () => {
 
     expect(post.endsWith("#AI #ArtificialIntelligence #TechNews")).toBe(true);
   });
+
+  it("shortens an overlong model draft while preserving every source link", () => {
+    const sourceArticles = Array.from({ length: 5 }, (_, index) => ({
+      ...articles[0],
+      title: `AI story ${index + 1}`,
+      url: `https://example.com/ai-story-${index + 1}`
+    }));
+    const post = buildPost("A useful technical observation. ".repeat(200), sourceArticles);
+
+    expect(Array.from(post).length).toBeLessThanOrEqual(3000);
+    expect(post).toContain("A useful technical observation.");
+    expect(post).toContain("…");
+    for (const article of sourceArticles) {
+      expect(post).toContain(article.url);
+    }
+    expect(post.endsWith("#AI #ArtificialIntelligence #TechNews")).toBe(true);
+  });
+
+  it("fails clearly when required source links alone exceed LinkedIn's limit", () => {
+    const oversizedSources = Array.from({ length: 5 }, (_, index) => ({
+      ...articles[0],
+      title: `AI story ${index + 1}`,
+      url: `https://example.com/${"source".repeat(110)}-${index + 1}`
+    }));
+
+    expect(() => buildPost("AI news roundup.", oversizedSources)).toThrow(
+      "source links and post metadata exceed"
+    );
+  });
 });
 
 describe("buildInterviewPost", () => {
