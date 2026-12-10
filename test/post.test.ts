@@ -12,35 +12,67 @@ const articles: FeedArticle[] = [
   }
 ];
 
-describe("buildPost", () => {
-  it("removes model artifacts and puts hashtags after the source links", () => {
-    const post = buildPost(
-      "## Post\n\nAI news roundup. #AI #OpenAI\nSource links will be appended separately.\nSources will be included below.",
-      articles
-    );
+const storyHashtags = ["#AI", "#MachineLearning", "#TechNews"];
 
-    expect(post.startsWith("AI Pulse \\| The Signals Shaping Tomorrow\n\nAI news roundup.")).toBe(true);
-    expect(post).not.toContain("## Post");
-    expect(post).not.toContain("Source links will be appended separately.");
-    expect(post).not.toContain("Sources will be included below.");
-    expect(post).toContain("Sources:\n- AI policy update\n  https://example.com/ai-policy");
-    expect(post.split("\n").at(-1)).toBe("#AI #OpenAI #ArtificialIntelligence");
+function newsDraft(stories: string[], tags = storyHashtags): string {
+  return JSON.stringify(stories.map((story) => ({ story, hashtags: tags })));
+}
+
+describe("buildPost", () => {
+  it("renders a crisp story point with its source link below and hashtags in the footer", () => {
+    const post = buildPost(newsDraft(["An AI lab released a new open model for code generation."]), articles);
+
+    expect(post).toContain(
+      "AI Pulse \\| The Signals Shaping Tomorrow\n\n• An AI lab released a new open model for code generation.\nRead the story: https://example.com/ai-policy"
+    );
+    expect(post).not.toContain("Sources:");
+    expect(post.split("\n").at(-1)).toBe("#AI #MachineLearning #TechNews");
     expect(post.length).toBeLessThanOrEqual(3000);
   });
 
-  it("adds relevant fallback hashtags when the model omits them", () => {
-    const post = buildPost("AI news roundup.", articles);
+  it("keeps four story points linked to their sources and groups twelve hashtags in the footer", () => {
+    const sourceArticles = Array.from({ length: 4 }, (_, index) => ({
+      ...articles[0],
+      title: `AI story ${index + 1}`,
+      url: `https://example.com/ai-story-${index + 1}`
+    }));
+    const stories = [
+      "A lab released an open model for code generation.",
+      "A provider expanded its AI compute region.",
+      "Researchers introduced a new evaluation benchmark.",
+      "A startup launched an AI coding assistant."
+    ];
+    const hashtags = [
+      ["#AI", "#OpenModels", "#Coding"],
+      ["#AIInfrastructure", "#CloudComputing", "#GPUs"],
+      ["#AIEvaluation", "#Benchmark", "#Research"],
+      ["#AIStartup", "#DeveloperTools", "#CodeAssistant"]
+    ];
+    const draft = JSON.stringify(stories.map((story, index) => ({
+      story,
+      hashtags: hashtags[index]
+    })));
+    const post = buildPost(draft, sourceArticles);
 
-    expect(post.endsWith("#AI #ArtificialIntelligence #TechNews")).toBe(true);
+    for (const [index, story] of stories.entries()) {
+      expect(post).toContain(`• ${story}\nRead the story: ${sourceArticles[index].url}`);
+    }
+    expect(post.split("\n").slice(-4)).toEqual(hashtags.map((group) => group.join(" ")));
+    expect(post.split("\n").slice(-4).every(
+      (line) => line.match(/#[\p{L}\p{N}_]+/gu)?.length === 3
+    )).toBe(true);
   });
 
-  it("shortens an overlong model draft while preserving every source link", () => {
+  it("shortens overlong story points while preserving every source link and hashtag group", () => {
     const sourceArticles = Array.from({ length: 5 }, (_, index) => ({
       ...articles[0],
       title: `AI story ${index + 1}`,
       url: `https://example.com/ai-story-${index + 1}`
     }));
-    const post = buildPost("A useful technical observation. ".repeat(200), sourceArticles);
+    const post = buildPost(
+      newsDraft(Array.from({ length: 5 }, () => "A useful technical observation. ".repeat(20))),
+      sourceArticles
+    );
 
     expect(Array.from(post).length).toBeLessThanOrEqual(3000);
     expect(post).toContain("A useful technical observation.");
@@ -48,19 +80,28 @@ describe("buildPost", () => {
     for (const article of sourceArticles) {
       expect(post).toContain(article.url);
     }
-    expect(post.endsWith("#AI #ArtificialIntelligence #TechNews")).toBe(true);
+    expect(post.split("\n").slice(-5).every(
+      (line) => line.match(/#[\p{L}\p{N}_]+/gu)?.length === 3
+    )).toBe(true);
   });
 
-  it("fails clearly when required source links alone exceed LinkedIn's limit", () => {
+  it("fails clearly when required source links and hashtags exceed LinkedIn's limit", () => {
     const oversizedSources = Array.from({ length: 5 }, (_, index) => ({
       ...articles[0],
       title: `AI story ${index + 1}`,
       url: `https://example.com/${"source".repeat(110)}-${index + 1}`
     }));
 
-    expect(() => buildPost("AI news roundup.", oversizedSources)).toThrow(
-      "source links and post metadata exceed"
+    expect(() => buildPost(newsDraft(Array.from({ length: 5 }, () => "A short story.")), oversizedSources)).toThrow(
+      "source links and hashtags exceed"
     );
+  });
+
+  it("rejects malformed or incomplete story and hashtag output", () => {
+    expect(() => buildPost("not JSON", articles)).toThrow("valid JSON");
+    expect(() => buildPost(newsDraft([]), articles)).toThrow("exactly 1 news stories");
+    expect(() => buildPost(newsDraft(["A story."], ["#AI", "#News"]), articles))
+      .toThrow("exactly three hashtags");
   });
 });
 

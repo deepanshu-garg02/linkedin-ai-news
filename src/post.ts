@@ -2,11 +2,10 @@ import type { FeedArticle } from "./feeds";
 import type { InterviewTopic } from "./interview";
 
 const LINKEDIN_POST_LIMIT = 3000;
-const NEWS_DRAFT_LIMIT = 900;
+const NEWS_STORY_LIMIT = 220;
 const INTERVIEW_DRAFT_LIMIT = 900;
 const POST_HEADER = "AI Pulse | The Signals Shaping Tomorrow";
 const INTERVIEW_POST_HEADER = "AI Interview Ladder | From Fundamentals to Frontiers";
-const FALLBACK_HASHTAGS = ["#AI", "#ArtificialIntelligence", "#TechNews"];
 const INTERVIEW_SERIES_HASHTAGS = ["#AIInterviewLadder", "#AICommunity"];
 const LINKEDIN_LITTLE_RESERVED_CHARACTERS = new Set([
   "|", "{", "}", "@", "[", "]", "(", ")", "<", ">", "#", "\\", "*", "_", "~"
@@ -73,44 +72,88 @@ function validatePost(post: string): string {
   return post;
 }
 
+interface NewsStoryDraft {
+  story: string;
+  hashtags: string[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function parseNewsDraft(draft: string, expectedStories: number): NewsStoryDraft[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(draft);
+  } catch {
+    throw new Error("Workers AI did not return valid JSON for the news stories.");
+  }
+  if (!Array.isArray(parsed) || parsed.length !== expectedStories) {
+    throw new Error(`Workers AI must return exactly ${expectedStories} news stories.`);
+  }
+
+  return parsed.map((candidate, index) => {
+    if (!isRecord(candidate)) {
+      throw new Error(`Workers AI returned an invalid news story at position ${index + 1}.`);
+    }
+
+    if (typeof candidate.story !== "string") {
+      throw new Error(`Workers AI returned an invalid news story at position ${index + 1}.`);
+    }
+    const story = cleanDraft(candidate.story).replace(/\s+/g, " ").trim();
+    if (!story || /https?:\/\//i.test(story)) {
+      throw new Error(`Workers AI returned empty text or a URL in news story ${index + 1}.`);
+    }
+    if (!Array.isArray(candidate.hashtags) || candidate.hashtags.length !== 3) {
+      throw new Error(`Workers AI must return exactly three hashtags for news story ${index + 1}.`);
+    }
+
+    const hashtags: string[] = [];
+    for (const tag of candidate.hashtags) {
+      if (typeof tag !== "string" || !/^#[\p{L}\p{N}_]+$/u.test(tag)) {
+        throw new Error(`Workers AI returned invalid hashtags for news story ${index + 1}.`);
+      }
+      hashtags.push(tag);
+    }
+    if (new Set(hashtags.map((tag) => tag.toLowerCase())).size !== 3) {
+      throw new Error(`Workers AI returned duplicate hashtags for news story ${index + 1}.`);
+    }
+
+    return { story, hashtags };
+  });
+}
+
 export function buildPost(draft: string, articles: FeedArticle[]): string {
-  const generatedHashtags = [...draft.matchAll(/#[\p{L}\p{N}_]+/gu)].map(([tag]) => tag);
-  const hashtags: string[] = [];
-  const seenHashtags = new Set<string>();
-
-  for (const hashtag of generatedHashtags) {
-    const normalized = hashtag.toLowerCase();
-    if (seenHashtags.has(normalized)) continue;
-    seenHashtags.add(normalized);
-    hashtags.push(hashtag);
-    if (hashtags.length === 5) break;
-  }
-  for (const hashtag of FALLBACK_HASHTAGS) {
-    if (hashtags.length >= 3) break;
-    const normalized = hashtag.toLowerCase();
-    if (seenHashtags.has(normalized)) continue;
-    seenHashtags.add(normalized);
-    hashtags.push(hashtag);
-  }
-
-  const body = cleanDraft(draft);
-  if (!body) throw new Error("Workers AI returned an empty draft.");
-
-  const sources = articles.map(({ title, url }) => `- ${title}\n  ${url}`).join("\n");
+  if (articles.length === 0) throw new Error("Cannot build a news post without source articles.");
+  const stories = parseNewsDraft(draft, articles.length);
   const prefix = escapeLinkedInLittleText(`${POST_HEADER}\n\n`);
-  const suffix = escapeLinkedInLittleText(`\n\nSources:\n${sources}\n\n`) + hashtags.join(" ");
-  const availableBodyCharacters =
-    LINKEDIN_POST_LIMIT - Array.from(prefix).length - Array.from(suffix).length;
-  if (availableBodyCharacters < 1) {
-    throw new Error("LinkedIn source links and post metadata exceed the 3,000-character limit.");
+  const footer = `\n\n${stories.map(({ hashtags }) => hashtags.join(" ")).join("\n")}`;
+  const fixedContent = articles
+    .map(({ url }) => `• \nRead the story: ${url}`)
+    .join("\n\n");
+  const availableStoryCharacters =
+    LINKEDIN_POST_LIMIT -
+    Array.from(prefix).length -
+    Array.from(fixedContent).length -
+    Array.from(footer).length;
+  if (availableStoryCharacters < stories.length) {
+    throw new Error("News source links and hashtags exceed LinkedIn's 3,000-character limit.");
   }
 
-  const bodyBudget = Math.min(NEWS_DRAFT_LIMIT, availableBodyCharacters);
-  const fittedBody = fitDraftToBudget(body, bodyBudget);
-  if (fittedBody !== body) {
-    console.warn("Generated AI news draft exceeded its character budget and was shortened.");
-  }
-  const post = `${prefix}${escapeLinkedInLittleText(fittedBody)}${suffix}`;
+  const storyBudget = Math.min(
+    NEWS_STORY_LIMIT,
+    Math.floor(availableStoryCharacters / stories.length)
+  );
+  const entries = stories.map(({ story }, index) => {
+    const fittedStory = fitDraftToBudget(story, storyBudget);
+    if (fittedStory !== story) {
+      console.warn("Generated AI news story exceeded its character budget and was shortened.", {
+        storyIndex: index + 1
+      });
+    }
+    return `• ${escapeLinkedInLittleText(fittedStory)}\nRead the story: ${articles[index].url}`;
+  });
+  const post = `${prefix}${entries.join("\n\n")}${footer}`;
   return validatePost(post);
 }
 
