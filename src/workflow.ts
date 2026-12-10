@@ -210,7 +210,7 @@ export class DailyNewsWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
       );
     }
 
-    const draft = await step.do("draft LinkedIn post with Workers AI", STEP_RETRIES, async () => {
+    const commentary = await step.do("draft LinkedIn post with Workers AI", STEP_RETRIES, async () => {
       const result = await this.env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", {
         prompt: buildPrompt(selected.articles),
         max_tokens: 700
@@ -218,9 +218,8 @@ export class DailyNewsWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
       if (!result || typeof result.response !== "string") {
         throw new Error("Workers AI did not return a text response.");
       }
-      return result.response;
+      return buildPost(result.response, selected.articles);
     });
-    const commentary = buildPost(draft, selected.articles);
 
     const published = await step.do(
       "publish post to LinkedIn",
