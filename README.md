@@ -4,7 +4,7 @@ Cloudflare Worker + Workflow that fetches RSS/Atom feeds, selects stories publis
 
 Current sources cover technology journalism and research: TechCrunch AI, Hugging Face, MIT Technology Review AI, and Google DeepMind. Feed entries explicitly categorized as sponsored or advertorial are skipped.
 
-The Worker runs daily at **03:00 UTC (08:30 IST)**. It is separate from the portfolio's static Cloudflare Pages site.
+The Worker runs twice daily at **03:00 and 15:00 UTC (08:30 AM and 08:30 PM IST)**. It is separate from the portfolio's static Cloudflare Pages site.
 
 ## Configure and deploy
 
@@ -37,7 +37,7 @@ The Workers AI binding and Workflow are declared in `wrangler.jsonc`. `LINKEDIN_
 ## Operational notes
 
 - The LinkedIn publish step is deliberately configured for a single attempt. If the request times out or returns an error, inspect the LinkedIn account before manually retrying; the remote API may have accepted a request whose response was lost.
-- Hashed article URLs, interview-topic rotation, and the per-day publication marker are stored in Workers KV. KV is eventually consistent, so it is suitable for the single daily schedule but is not a transactional lock for simultaneous runs; avoid concurrent manual triggers.
+- Hashed article URLs, interview-topic rotation, and per-slot publication markers are stored in Workers KV. The morning and evening runs have separate guards, while a legacy day marker blocks both slots for that date during the schedule transition. KV is eventually consistent and is not a transactional lock for simultaneous runs; avoid concurrent manual triggers.
 - Feed failures are logged and included in the Workflow result. The run continues if at least one source is available; if all feeds fail, the Workflow fails instead of publishing an empty post.
 - AI Pulse news is formatted as one crisp point per selected article, followed by a `Read the story:` line with its URL. Each point gets three relevant hashtags, grouped in the footer in the same order as the stories.
 - When at least one feed succeeds but there are no eligible, unposted stories, the Workflow drafts an interview explainer from the reviewed topic bank. If all feeds fail, it does not use this fallback.

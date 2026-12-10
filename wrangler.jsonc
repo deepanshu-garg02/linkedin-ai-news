@@ -23,7 +23,7 @@
     }
   ],
   "triggers": {
-    "crons": ["0 3 * * *"]
+    "crons": ["0 3 * * *", "0 15 * * *"]
   },
   "vars": {
     "AI_NEWS_FEEDS": "[\"https://techcrunch.com/category/artificial-intelligence/feed/\", \"https://huggingface.co/blog/feed.xml\", \"https://www.technologyreview.com/topic/artificial-intelligence/feed/\", \"https://deepmind.google/blog/rss.xml\"]",

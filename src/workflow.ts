@@ -10,6 +10,7 @@ import {
   selectNextInterviewTopic
 } from "./interview";
 import { buildInterviewPost, buildPost } from "./post";
+import { publicationKeysForScheduledTime } from "./schedule";
 import type { Env, WorkflowParams } from "./types";
 
 const STEP_RETRIES = {
@@ -20,7 +21,6 @@ const MAX_ARTICLES = 5;
 const DEDUPE_TTL_SECONDS = 90 * 24 * 60 * 60;
 const DEDUPE_INDEX_KEY = "posted-article-digests-v1";
 const INTERVIEW_TOPIC_USAGE_KEY = "interview-ladder-topic-usage-v1";
-const INDIA_UTC_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
 
 interface FeedResult {
   articles: FeedArticle[];
@@ -31,11 +31,6 @@ interface SelectedArticles {
   articles: FeedArticle[];
   feedFailures: string[];
   dedupeIndex: Record<string, number>;
-}
-
-function dailyPublicationKey(scheduledTime: number): string {
-  const day = new Date(scheduledTime + INDIA_UTC_OFFSET_MS).toISOString().slice(0, 10);
-  return `daily-publication-v1:${day}`;
 }
 
 async function fetchFeed(url: string): Promise<FeedArticle[]> {
@@ -132,14 +127,27 @@ export class DailyNewsWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
     }
 
     const feedUrls = parseFeedUrls(this.env.AI_NEWS_FEEDS);
-    const publicationKey = dailyPublicationKey(scheduledTime);
+    const { publicationKey, legacyPublicationKey } =
+      publicationKeysForScheduledTime(scheduledTime);
     const existingPublication = await step.do(
       "check daily publication guard",
       STEP_RETRIES,
-      () => this.env.NEWS_DEDUPE.get(publicationKey)
+      async () => {
+        const [slotPublication, legacyDayPublication] = await Promise.all([
+          this.env.NEWS_DEDUPE.get(publicationKey),
+          this.env.NEWS_DEDUPE.get(legacyPublicationKey)
+        ]);
+        return { slotPublication, legacyDayPublication };
+      }
     );
-    if (existingPublication !== null) {
-      console.log("A post is already recorded for this India schedule day", { publicationKey });
+    if (
+      existingPublication.slotPublication !== null ||
+      existingPublication.legacyDayPublication !== null
+    ) {
+      console.log("A post is already recorded for this India schedule slot", {
+        publicationKey,
+        legacyPublicationKey
+      });
       return { status: "skipped", reason: "already-posted-today" };
     }
 
