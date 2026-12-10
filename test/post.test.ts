@@ -23,9 +23,10 @@ describe("buildPost", () => {
     const post = buildPost(newsDraft(["An AI lab released a new open model for code generation."]), articles);
 
     expect(post).toContain(
-      "AI Pulse \\| The Signals Shaping Tomorrow\n\n• An AI lab released a new open model for code generation.\nRead the story: https://example.com/ai-policy"
+      "AI Pulse \\| The Signals Shaping Tomorrow\n\n• An AI lab released a new open model for code generation.\nhttps://example.com/ai-policy"
     );
     expect(post).not.toContain("Sources:");
+    expect(post).not.toContain("Read the story:");
     expect(post.split("\n").at(-1)).toBe("#AI #MachineLearning #TechNews");
     expect(post.length).toBeLessThanOrEqual(3000);
   });
@@ -55,7 +56,7 @@ describe("buildPost", () => {
     const post = buildPost(draft, sourceArticles);
 
     for (const [index, story] of stories.entries()) {
-      expect(post).toContain(`• ${story}\nRead the story: ${sourceArticles[index].url}`);
+      expect(post).toContain(`• ${story}\n${sourceArticles[index].url}`);
     }
     expect(post.split("\n").slice(-4)).toEqual(hashtags.map((group) => group.join(" ")));
     expect(post.split("\n").slice(-4).every(
@@ -115,7 +116,7 @@ ${newsDraft(["A model released a new AI feature."])}
     const post = buildPost(wrappedDraft, articles);
 
     expect(post).toContain("• A model released a new AI feature.");
-    expect(post).toContain("Read the story: https://example.com/ai-policy");
+    expect(post).toContain("\nhttps://example.com/ai-policy");
     expect(post.endsWith("#AI #MachineLearning #TechNews")).toBe(true);
   });
 });

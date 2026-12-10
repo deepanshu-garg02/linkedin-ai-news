@@ -166,7 +166,7 @@ export function buildPost(draft: string, articles: FeedArticle[]): string {
   const prefix = escapeLinkedInLittleText(`${POST_HEADER}\n\n`);
   const footer = `\n\n${stories.map(({ hashtags }) => hashtags.join(" ")).join("\n")}`;
   const fixedContent = articles
-    .map(({ url }) => `• \nRead the story: ${url}`)
+    .map(({ url }) => `• \n${url}`)
     .join("\n\n");
   const availableStoryCharacters =
     LINKEDIN_POST_LIMIT -
@@ -188,7 +188,7 @@ export function buildPost(draft: string, articles: FeedArticle[]): string {
         storyIndex: index + 1
       });
     }
-    return `• ${escapeLinkedInLittleText(fittedStory)}\nRead the story: ${articles[index].url}`;
+    return `• ${escapeLinkedInLittleText(fittedStory)}\n${articles[index].url}`;
   });
   const post = `${prefix}${entries.join("\n\n")}${footer}`;
   return validatePost(post);

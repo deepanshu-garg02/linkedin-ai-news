@@ -1,6 +1,6 @@
 # AI Interview Ladder — Topic Expansion Plan
 
-**Status:** Implemented in `src/interview.ts`.
+**Status:** Implemented in `src/interview.ts`. This document preserves the expansion proposal; see the [architecture and handoff guide](./README.md) for the current end-to-end system and operating constraints.
 
 This plan expands the existing reviewed topic bank in `src/interview.ts`. It adds durable AI engineering and agent-architecture concepts while improving existing cards where the idea is already covered. It does not propose changing the news-first workflow, LinkedIn publishing behavior, or KV-based topic rotation.
 
@@ -67,7 +67,7 @@ The drafting prompt should continue to target roughly 65% technical substance an
 - New topic IDs have no prior usage timestamp and will naturally enter rotation as unused topics; no history reset or KV deletion is planned.
 - Existing IDs should remain stable when notes or hashtags are refined so saved usage history remains valid.
 - Record a topic as used only after LinkedIn confirms publication, as the current workflow does.
-- The per-India-day publication guard remains separate and unchanged.
+- Topic usage remains separate from the per-slot publication markers. The current schedule uses separate morning/evening guards and checks a legacy per-day key during migration.
 
 ## Acceptance criteria
 
@@ -81,5 +81,5 @@ The drafting prompt should continue to target roughly 65% technical substance an
 
 - Added the 14 new cards above and refined the overlapping existing cards.
 - Added tests for unique IDs, reviewed notes, references, valid hashtags, and rotation of unseen topics while preserving existing usage history.
-- No KV schema, topic-usage key, publication guard, or news-first workflow change was required.
-- All topic changes remain subject to normal review before deployment.
+- The topic-usage key and news-first workflow were preserved. The current two-slot schedule has independent morning/evening publication keys and retains a legacy daily-key check.
+- Topic changes are in the current implementation; see the architecture guide for the authoritative runtime behavior and deployment caution.

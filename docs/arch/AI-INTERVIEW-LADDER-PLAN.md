@@ -1,10 +1,10 @@
 # AI Interview Ladder — Feature Plan
 
-**Status:** Implemented. Deployment is managed by the Cloudflare Workers Builds integration. See [v0](./v0.md) for the pre-fallback baseline.
+**Status:** Implemented. This is the design record; the canonical current behavior and state model are in the [architecture and handoff guide](./README.md). The pre-fallback system is described in the historical [v0 baseline](./v0.md).
 
 ## Goal
 
-On days when there is no fresh, unposted AI news to share, publish one useful AI interview explainer instead of publishing nothing.
+On a scheduled run when there is no fresh, unposted AI news to share, publish one useful AI interview explainer instead of publishing nothing.
 
 The series title is **AI Interview Ladder | From Fundamentals to Frontiers**. Topics should help a technically curious professional prepare for AI interviews: clear enough to follow without specialist knowledge, but substantive enough to include real concepts and trade-offs.
 
@@ -83,7 +83,7 @@ Some systems use both: retrieval supplies fresh context; fine-tuning shapes how 
 
 - Keep interview-topic usage separate from the existing article URL deduplication data.
 - Rotate through the topic bank before reusing a topic; update usage only after confirmed publication.
-- Add a per-India-day publication marker so a manual rerun does not intentionally create a second post of either type for that day.
+- Use a separate per-India schedule-slot marker for the morning and evening Cron runs. Continue checking the legacy per-day marker so an older publication on that date blocks both slots during migration.
 - The current KV store is eventually consistent, not a transactional lock. Avoid concurrent manual triggers; if strict protection against simultaneous runs becomes necessary, evaluate a Durable Object rather than treating KV as atomic.
 
 ## Failure handling
@@ -99,7 +99,7 @@ Some systems use both: retrieval supplies fresh context; fine-tuning shapes how 
 - A healthy feed run with no eligible stories selects and publishes one interview topic.
 - All-feed failure does not trigger an interview post.
 - Topic rotation avoids recent repeats and is updated only after a confirmed post.
-- A scheduled run and a same-day manual rerun do not intentionally publish a second post of either type.
+- A second run in the same India schedule slot is skipped when its marker is visible; the other slot may publish once. The legacy daily marker blocks both slots. KV is eventually consistent and does not guarantee exclusion for concurrent triggers.
 - The generated copy stays balanced: understandable to a technically curious professional, technically meaningful, accurate to the reviewed topic notes, and within the post limit.
 - Existing hashtag, natural-tone, and no-source-list conventions are preserved.
 
@@ -108,3 +108,4 @@ Some systems use both: retrieval supplies fresh context; fine-tuning shapes how 
 - Pushing the implementation to `main` triggers the connected Cloudflare Workers Builds deployment.
 - The first manual or scheduled run can publish publicly; inspect the Workflow result and LinkedIn feed before manually retrying an ambiguous publish.
 - The existing news path remains first priority. A fallback post is generated only when at least one source succeeds and there are no eligible, unposted stories.
+- The project now schedules at 08:30 and 20:30 IST. News URLs are deduplicated across both runs; slot-level guards allow two distinct posts per India date.

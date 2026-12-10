@@ -6,6 +6,8 @@ Current sources cover technology journalism and research: TechCrunch AI, Hugging
 
 The Worker runs twice daily at **03:00 and 15:00 UTC (08:30 AM and 08:30 PM IST)**. It is separate from the portfolio's static Cloudflare Pages site.
 
+See the self-contained [architecture and handoff guide](./docs/arch/README.md) for the complete workflow, KV state, failure behavior, and repository map.
+
 ## Configure and deploy
 
 1. Install Node.js, then run `npm install` in this directory.
@@ -39,7 +41,7 @@ The Workers AI binding and Workflow are declared in `wrangler.jsonc`. `LINKEDIN_
 - The LinkedIn publish step is deliberately configured for a single attempt. If the request times out or returns an error, inspect the LinkedIn account before manually retrying; the remote API may have accepted a request whose response was lost.
 - Hashed article URLs, interview-topic rotation, and per-slot publication markers are stored in Workers KV. The morning and evening runs have separate guards, while a legacy day marker blocks both slots for that date during the schedule transition. KV is eventually consistent and is not a transactional lock for simultaneous runs; avoid concurrent manual triggers.
 - Feed failures are logged and included in the Workflow result. The run continues if at least one source is available; if all feeds fail, the Workflow fails instead of publishing an empty post.
-- AI Pulse news is formatted as one crisp point per selected article, followed by a `Read the story:` line with its URL. Each point gets three relevant hashtags, grouped in the footer in the same order as the stories.
+- AI Pulse news is formatted as one crisp point per selected article, followed directly by its source URL on the next line. Each point gets three relevant hashtags, grouped in the footer in the same order as the stories.
 - When at least one feed succeeds but there are no eligible, unposted stories, the Workflow drafts an interview explainer from the reviewed topic bank. If all feeds fail, it does not use this fallback.
 - The AI Interview Ladder topic bank is in `src/interview.ts`. It curates concepts across five pillars—LLM Concepts, AI System Design, AI Agents, Backend, and Evals—including retrieval, MoE, RoPE, inference, privacy, and multi-agent patterns. Topics are grounded in reviewed notes and references; overlapping concepts are merged rather than duplicated. Each fallback post includes the series tag, a broad AI community tag, and topic-specific hashtags.
 - Use `npx wrangler workflows instances list linkedin-ai-news-digest` to inspect Workflow runs.
