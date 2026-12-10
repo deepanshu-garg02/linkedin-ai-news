@@ -103,6 +103,21 @@ describe("buildPost", () => {
     expect(() => buildPost(newsDraft(["A story."], ["#AI", "#News"]), articles))
       .toThrow("exactly three hashtags");
   });
+
+  it("accepts a valid JSON array wrapped in model preamble and code fences", () => {
+    const wrappedDraft = `assistant
+
+Here is the array of concise LinkedIn news-digest items:
+
+\`\`\`
+${newsDraft(["A model released a new AI feature."])}
+\`\`\``;
+    const post = buildPost(wrappedDraft, articles);
+
+    expect(post).toContain("• A model released a new AI feature.");
+    expect(post).toContain("Read the story: https://example.com/ai-policy");
+    expect(post.endsWith("#AI #MachineLearning #TechNews")).toBe(true);
+  });
 });
 
 describe("buildInterviewPost", () => {

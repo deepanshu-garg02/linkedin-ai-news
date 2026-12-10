@@ -81,12 +81,49 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function findNewsArray(draft: string): unknown[] {
+  for (let start = 0; start < draft.length; start += 1) {
+    if (draft[start] !== "[") continue;
+
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let end = start; end < draft.length; end += 1) {
+      const character = draft[end];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (character === "\\") escaped = true;
+        else if (character === '"') inString = false;
+        continue;
+      }
+
+      if (character === '"') inString = true;
+      else if (character === "[") depth += 1;
+      else if (character === "]") {
+        depth -= 1;
+        if (depth !== 0) continue;
+
+        try {
+          const parsed: unknown = JSON.parse(draft.slice(start, end + 1));
+          if (Array.isArray(parsed)) return parsed;
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
+        }
+        break;
+      }
+    }
+  }
+
+  throw new Error("Workers AI did not return valid JSON for the news stories.");
+}
+
 function parseNewsDraft(draft: string, expectedStories: number): NewsStoryDraft[] {
   let parsed: unknown;
   try {
     parsed = JSON.parse(draft);
-  } catch {
-    throw new Error("Workers AI did not return valid JSON for the news stories.");
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    parsed = findNewsArray(draft);
   }
   if (!Array.isArray(parsed) || parsed.length !== expectedStories) {
     throw new Error(`Workers AI must return exactly ${expectedStories} news stories.`);
