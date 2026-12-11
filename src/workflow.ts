@@ -106,6 +106,7 @@ function buildPrompt(articles: FeedArticle[]): string {
     "For each source, write one crisp story point of one or two short sentences, no more than 220 characters. State the specific news, not a generic industry observation.",
     "Keep each point factual, direct, and grounded only in that story; do not combine stories or imply unsupported connections.",
     "Choose exactly three relevant, specific hashtags for each point. Do not reuse generic tags unless they are genuinely among the three most relevant for that story.",
+    "Each hashtag must be a single string starting with #, followed only by letters, numbers, or underscores; use no spaces, hyphens, or punctuation.",
     "Do not include URLs, Markdown, a heading, a preamble, a conclusion, or hashtags inside the story text. The application adds the matching source URL below each point and collects all hashtags into a footer.",
     "Return valid JSON only as an array with one object per input story, in the same order. Each object must have exactly this shape: {\"story\":\"concise point\",\"hashtags\":[\"#TagOne\",\"#TagTwo\",\"#TagThree\"]}.",
     "",

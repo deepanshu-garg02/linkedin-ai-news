@@ -105,6 +105,25 @@ describe("buildPost", () => {
       .toThrow("exactly three hashtags");
   });
 
+  it("normalizes recoverable hashtag formatting without changing the source or story", () => {
+    const post = buildPost(
+      newsDraft(["A lab released an AI model."], [" AI ", "#Machine Learning", "#Open-Source"]),
+      articles
+    );
+
+    expect(post).toContain("• A lab released an AI model.\nhttps://example.com/ai-policy");
+    expect(post.endsWith("#AI #MachineLearning #OpenSource")).toBe(true);
+  });
+
+  it("rejects ambiguous hashtags and tags that become duplicates after normalization", () => {
+    expect(() => buildPost(newsDraft(["A story."], ["#AI", "#AI #News", "#Tech"]), articles))
+      .toThrow("invalid hashtag 2 for news story 1");
+    expect(() => buildPost(newsDraft(["A story."], ["#AI", " ", "#Tech"]), articles))
+      .toThrow("invalid hashtag 2 for news story 1");
+    expect(() => buildPost(newsDraft(["A story."], ["#MachineLearning", "machine-learning", "#Tech"]), articles))
+      .toThrow("duplicate hashtags for news story 1");
+  });
+
   it("accepts a valid JSON array wrapped in model preamble and code fences", () => {
     const wrappedDraft = `assistant
 

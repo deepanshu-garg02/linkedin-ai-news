@@ -146,11 +146,22 @@ function parseNewsDraft(draft: string, expectedStories: number): NewsStoryDraft[
     }
 
     const hashtags: string[] = [];
-    for (const tag of candidate.hashtags) {
-      if (typeof tag !== "string" || !/^#[\p{L}\p{N}_]+$/u.test(tag)) {
-        throw new Error(`Workers AI returned invalid hashtags for news story ${index + 1}.`);
+    for (const [tagIndex, tag] of candidate.hashtags.entries()) {
+      if (typeof tag !== "string") {
+        throw new Error(`Workers AI returned invalid hashtag ${tagIndex + 1} for news story ${index + 1}.`);
       }
-      hashtags.push(tag);
+      const trimmed = tag.trim();
+      if (!/^#?[\p{L}\p{N}_]+(?:[ -]+[\p{L}\p{N}_]+)*$/u.test(trimmed)) {
+        throw new Error(`Workers AI returned invalid hashtag ${tagIndex + 1} for news story ${index + 1}.`);
+      }
+      const normalized = `#${trimmed.replace(/^#/, "").replace(/[ -]+/g, "")}`;
+      if (normalized !== tag) {
+        console.warn("Normalized an AI-generated news hashtag.", {
+          storyIndex: index + 1,
+          hashtagIndex: tagIndex + 1
+        });
+      }
+      hashtags.push(normalized);
     }
     if (new Set(hashtags.map((tag) => tag.toLowerCase())).size !== 3) {
       throw new Error(`Workers AI returned duplicate hashtags for news story ${index + 1}.`);

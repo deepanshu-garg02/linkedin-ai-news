@@ -96,7 +96,7 @@ News is preferred whenever one or more eligible, unposted stories exist. Each su
 
 ### AI Pulse
 
-[`src/workflow.ts`](../../src/workflow.ts) asks the model for one ordered JSON object per article, each with a concise story and exactly three hashtags. [`src/post.ts`](../../src/post.ts) parses raw JSON or extracts a JSON array when Workers AI surrounds it with prose/fences; it then checks item count, story text, and that each story has exactly three distinct valid hashtags.
+[`src/workflow.ts`](../../src/workflow.ts) asks the model for one ordered JSON object per article, each with a concise story and exactly three hashtags. [`src/post.ts`](../../src/post.ts) parses raw JSON or extracts a JSON array when Workers AI surrounds it with prose/fences; it then checks item count and story text. It normalizes missing `#` prefixes, surrounding whitespace, and spaces or hyphens within a hashtag, logging the affected story and hashtag positions. It still rejects ambiguous or invalid tags and requires exactly three distinct hashtags per story after normalization.
 
 The formatter supplies trusted article URLs itself rather than accepting model-provided links. It caps story points at 220 characters, shortens over-budget copy while preserving source URLs and hashtag groups, escapes LinkedIn's reserved text characters where required, and validates the final post against a 3,000-character limit.
 
