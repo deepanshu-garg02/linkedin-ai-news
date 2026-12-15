@@ -114,6 +114,28 @@ function buildPrompt(articles: FeedArticle[]): string {
   ].join("\n");
 }
 
+function buildNewsDraftSchema(storyCount: number) {
+  return {
+    type: "array",
+    items: {
+      type: "object",
+      properties: {
+        story: { type: "string", maxLength: 220 },
+        hashtags: {
+          type: "array",
+          items: { type: "string" },
+          minItems: 3,
+          maxItems: 3
+        }
+      },
+      required: ["story", "hashtags"],
+      additionalProperties: false
+    },
+    minItems: storyCount,
+    maxItems: storyCount
+  };
+}
+
 export class DailyNewsWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
   async run(event: WorkflowEvent<WorkflowParams>, step: WorkflowStep) {
     const scheduledTime = event.payload.scheduledTime;
@@ -222,7 +244,8 @@ export class DailyNewsWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
     const commentary = await step.do("draft LinkedIn post with Workers AI", STEP_RETRIES, async () => {
       const result = await this.env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", {
         prompt: buildPrompt(selected.articles),
-        max_tokens: 700
+        guided_json: buildNewsDraftSchema(selected.articles.length),
+        max_tokens: 1000
       });
       if (!result || typeof result.response !== "string") {
         throw new Error("Workers AI did not return a text response.");
