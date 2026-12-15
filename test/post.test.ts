@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { INTERVIEW_TOPICS } from "../src/interview";
-import { buildInterviewPost, buildPost } from "../src/post";
+import { buildInterviewPost, buildPost, serializeNewsDraft } from "../src/post";
 import type { FeedArticle } from "../src/feeds";
 
 const articles: FeedArticle[] = [
@@ -96,6 +96,21 @@ describe("buildPost", () => {
     expect(() => buildPost(newsDraft(Array.from({ length: 5 }, () => "A short story.")), oversizedSources)).toThrow(
       "source links and hashtags exceed"
     );
+  });
+
+  it("accepts Workers AI structured JSON responses", () => {
+    const response = [{
+      story: "A lab released an AI model.",
+      hashtags: storyHashtags
+    }];
+    const post = buildPost(serializeNewsDraft(response), articles);
+
+    expect(post).toContain("• A lab released an AI model.");
+    expect(post.endsWith("#AI #MachineLearning #TechNews")).toBe(true);
+  });
+
+  it("rejects Workers AI responses that are neither text nor structured JSON", () => {
+    expect(() => serializeNewsDraft(null)).toThrow("text or structured JSON");
   });
 
   it("rejects malformed or incomplete story and hashtag output", () => {

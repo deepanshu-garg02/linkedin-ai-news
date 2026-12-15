@@ -9,7 +9,7 @@ import {
   isTopicUsageState,
   selectNextInterviewTopic
 } from "./interview";
-import { buildInterviewPost, buildPost } from "./post";
+import { buildInterviewPost, buildPost, serializeNewsDraft } from "./post";
 import { publicationKeysForScheduledTime } from "./schedule";
 import type { Env, WorkflowParams } from "./types";
 
@@ -247,10 +247,7 @@ export class DailyNewsWorkflow extends WorkflowEntrypoint<Env, WorkflowParams> {
         guided_json: buildNewsDraftSchema(selected.articles.length),
         max_tokens: 1000
       });
-      if (!result || typeof result.response !== "string") {
-        throw new Error("Workers AI did not return a text response.");
-      }
-      return buildPost(result.response, selected.articles);
+      return buildPost(serializeNewsDraft(result?.response), selected.articles);
     });
 
     const published = await step.do(

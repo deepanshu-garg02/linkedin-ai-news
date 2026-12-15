@@ -81,6 +81,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+export function serializeNewsDraft(response: unknown): string {
+  if (typeof response === "string") return response;
+  if (response === null || typeof response !== "object") {
+    throw new Error("Workers AI did not return text or structured JSON for the news stories.");
+  }
+
+  const serialized = JSON.stringify(response);
+  if (typeof serialized !== "string") {
+    throw new Error("Workers AI did not return text or structured JSON for the news stories.");
+  }
+  return serialized;
+}
+
 function findNewsArray(draft: string): unknown[] {
   for (let start = 0; start < draft.length; start += 1) {
     if (draft[start] !== "[") continue;
